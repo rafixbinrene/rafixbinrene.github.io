@@ -1,0 +1,2819 @@
+
+---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   SOC Investigation Component
+   ========================================== */
+
+interface AffectedAsset {
+    name: string;
+    type?: string;
+    identifier?: string;
+    description?: string;
+    status?: string;
+}
+
+interface Indicator {
+    type: string;
+    value: string;
+    context?: string;
+    confidence?: string;
+    status?: string;
+}
+
+interface TimelineEvent {
+    timestamp: string;
+    title: string;
+    description: string;
+    source?: string;
+    type?: string;
+    evidenceId?: string;
+}
+
+interface RecommendedAction {
+    title: string;
+    description: string;
+    priority?: string;
+    status?: string;
+}
+
+interface Investigation {
+    caseId: string;
+    alertSource: string;
+    alertName: string;
+    severity: string;
+    classification: string;
+
+    affectedAssets: (string | AffectedAsset)[];
+
+    indicatorsOfCompromise: (string | Indicator)[];
+
+    timeline: TimelineEvent[];
+
+    escalationDecision: string;
+
+    disposition: string;
+
+    recommendedActions: (string | RecommendedAction)[];
+}
+
+interface Props {
+    investigation: Investigation;
+    activityTitle: string;
+    activityStatus: string;
+}
+
+const {
+    investigation,
+    activityTitle,
+    activityStatus
+} = Astro.props;
+
+/* ==========================================
+   INVESTIGATION METADATA
+   ========================================== */
+
+const isCompleted =
+    activityStatus === "completed";
+
+const hasContent = Boolean(
+    investigation.caseId ||
+    investigation.alertSource ||
+    investigation.alertName ||
+    investigation.severity ||
+    investigation.classification ||
+    investigation.disposition ||
+    investigation.escalationDecision ||
+    investigation.affectedAssets.length ||
+    investigation.indicatorsOfCompromise.length ||
+    investigation.timeline.length ||
+    investigation.recommendedActions.length
+);
+
+const formatNumber = (number: number) =>
+    String(number).padStart(2, "0");
+
+const severity =
+    investigation.severity.trim().toLowerCase();
+
+const severityClasses: Record<string, string> = {
+
+    critical: "critical",
+    high: "high",
+    medium: "medium",
+    low: "low",
+    informational: "informational",
+    unknown: "unknown"
+
+};
+
+const severityClass =
+    severityClasses[severity] ?? "unknown";
+
+/* ==========================================
+   TIMELINE CONFIGURATION
+   ========================================== */
+
+const timelineTypes: Record<string, string> = {
+
+    alert: "Alert",
+    triage: "Triage",
+    evidence: "Evidence",
+    analysis: "Analysis",
+    decision: "Decision",
+    response: "Response",
+    observation: "Observation"
+
+};
+
+function parseTimestamp(value: string) {
+
+    /*
+     Only sort timestamps with an explicit
+     UTC or timezone offset.
+    */
+
+    if (
+        !/(Z|[+-]\d{2}:\d{2})$/i.test(value)
+    ) {
+        return null;
+    }
+
+    const timestamp = Date.parse(value);
+
+    return Number.isFinite(timestamp)
+        ? timestamp
+        : null;
+
+}
+
+const timeline =
+    [...investigation.timeline];
+
+const hasSortableTimeline =
+    timeline.length > 0 &&
+    timeline.every(
+        (event) =>
+            parseTimestamp(event.timestamp) !== null
+    );
+
+if (hasSortableTimeline) {
+
+    timeline.sort(
+        (a, b) =>
+            (parseTimestamp(a.timestamp) ?? 0) -
+            (parseTimestamp(b.timestamp) ?? 0)
+    );
+
+}
+
+function formatTimestamp(value: string) {
+
+    if (!value) return "Time not documented";
+
+    const timestamp = parseTimestamp(value);
+
+    if (timestamp === null) {
+        return value;
+    }
+
+    return new Intl.DateTimeFormat("en-GB", {
+
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+
+        hour12: false,
+        timeZone: "UTC",
+        timeZoneName: "short"
+
+    }).format(new Date(timestamp));
+
+}
+
+const availableTimelineTypes =
+    Object.entries(timelineTypes).filter(
+        ([id]) =>
+            timeline.some(
+                (event) =>
+                    (event.type ?? "observation") === id
+            )
+    );
+
+/* ==========================================
+   CASE INFORMATION
+   ========================================== */
+
+const caseDetails = [
+
+    {
+        label: "Case identifier",
+        value:
+            investigation.caseId ||
+            "Not documented"
+    },
+
+    {
+        label: "Alert source",
+        value:
+            investigation.alertSource ||
+            "Not documented"
+    },
+
+    {
+        label: "Alert name",
+        value:
+            investigation.alertName ||
+            "Not documented"
+    },
+
+    {
+        label: "Classification",
+        value:
+            investigation.classification ||
+            "Not assessed"
+    },
+
+    {
+        label: "Severity",
+        value:
+            investigation.severity ||
+            "Not assessed"
+    },
+
+    {
+        label: "Disposition",
+        value:
+            investigation.disposition ||
+            "Undetermined"
+    }
+
+];
+
+const statistics = [
+
+    {
+        label: "Affected assets",
+        value: investigation.affectedAssets.length
+    },
+
+    {
+        label: "Documented indicators",
+        value:
+            investigation.indicatorsOfCompromise.length
+    },
+
+    {
+        label: "Timeline events",
+        value: timeline.length
+    },
+
+    {
+        label: "Recommended actions",
+        value:
+            investigation.recommendedActions.length
+    }
+
+];
+
+/* ==========================================
+   INVESTIGATION ICONS
+   ========================================== */
+
+const timelineIcons: Record<string, string[]> = {
+
+    alert: [
+        "M10.3 3.9 2.4 18a2 2 0 0 0 1.8 3h15.6a2 2 0 0 0 1.8-3L13.7 3.9a2 2 0 0 0-3.4 0Z",
+        "M12 9v4",
+        "M12 17h.01"
+    ],
+
+    triage: [
+        "M10 3a7 7 0 1 0 0 14a7 7 0 0 0 0-14",
+        "m15 15 6 6"
+    ],
+
+    evidence: [
+        "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z",
+        "M14 2v6h6",
+        "M8 13h8",
+        "M8 17h6"
+    ],
+
+    analysis: [
+        "M3 3v18h18",
+        "m7 14 4-4 4 3 5-7"
+    ],
+
+    decision: [
+        "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z",
+        "m9 12 2 2 4-4"
+    ],
+
+    response: [
+        "m13 2-9 12h7l-1 8 10-12h-7Z"
+    ],
+
+    observation: [
+        "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z",
+        "M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6"
+    ]
+
+};
+
+---
+
+{hasContent && (
+
+    <div
+        class="soc-investigation"
+        data-soc-investigation
+    >
+
+        <!-- ==================================
+             INVESTIGATION HEADER
+             ================================== -->
+
+        <header
+            class="investigation-header glass"
+            data-reveal
+        >
+
+            <div class="header-top">
+
+                <div class="investigation-icon">
+
+                    <svg
+                        width="30"
+                        height="30"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+
+                        <path
+                            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"
+                        />
+
+                        <path d="m9 12 2 2 4-4" />
+
+                    </svg>
+
+                </div>
+
+                <div class="header-identity">
+
+                    <span class="detail-label">
+
+                        Security Operations
+
+                    </span>
+
+                    <h3>
+
+                        Investigation report.
+
+                    </h3>
+
+                </div>
+
+                <span
+                    class:list={[
+                        "report-status",
+                        {
+                            completed: isCompleted
+                        }
+                    ]}
+                >
+
+                    <span aria-hidden="true"></span>
+
+                    {isCompleted
+                        ? "Completed activity"
+                        : "Working report"}
+
+                </span>
+
+            </div>
+
+            <p class="header-description">
+
+                Structured security investigation
+                documentation for {activityTitle}.
+
+            </p>
+
+            <div class="case-details-grid">
+
+                {caseDetails.map((detail) => (
+
+                    <div class="case-detail">
+
+                        <span class="detail-label">
+
+                            {detail.label}
+
+                        </span>
+
+                        <strong
+                            class:list={[
+                                {
+                                    "severity-value":
+                                        detail.label === "Severity"
+                                },
+                                detail.label === "Severity"
+                                    ? severityClass
+                                    : ""
+                            ]}
+                        >
+
+                            {detail.value}
+
+                        </strong>
+
+                    </div>
+
+                ))}
+
+            </div>
+
+        </header>
+
+        <!-- ==================================
+             INVESTIGATION STATISTICS
+             ================================== -->
+
+        <div class="investigation-statistics">
+
+            {statistics.map((statistic, index) => (
+
+                <article
+                    class="statistic-card glass"
+                    data-reveal
+                    data-reveal-delay={index * 50}
+                >
+
+                    <strong>
+
+                        {formatNumber(statistic.value)}
+
+                    </strong>
+
+                    <span>
+
+                        {statistic.label}
+
+                    </span>
+
+                </article>
+
+            ))}
+
+        </div>
+
+        <!-- ==================================
+             AFFECTED ASSETS
+             ================================== -->
+
+        {investigation.affectedAssets.length > 0 && (
+
+            <section
+                class="investigation-section"
+                aria-label="Affected assets"
+            >
+
+                <div
+                    class="subsection-heading"
+                    data-reveal
+                >
+
+                    <span class="detail-label">
+
+                        Investigation scope
+
+                    </span>
+
+                    <h3>Affected assets.</h3>
+
+                    <p>
+
+                        Systems, accounts, or other
+                        resources associated with
+                        the investigation.
+
+                    </p>
+
+                </div>
+
+                <div class="asset-grid">
+
+                    {investigation.affectedAssets.map(
+                        (asset, index) => (
+
+                            <article
+                                class="asset-card glass"
+                                data-reveal
+                            >
+
+                                <div class="asset-card-header">
+
+                                    <div class="asset-icon">
+
+                                        <svg
+                                            width="22"
+                                            height="22"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                            aria-hidden="true"
+                                        >
+
+                                            <rect
+                                                x="3"
+                                                y="4"
+                                                width="18"
+                                                height="13"
+                                                rx="2"
+                                            />
+
+                                            <path
+                                                d="M8 21h8M12 17v4"
+                                            />
+
+                                        </svg>
+
+                                    </div>
+
+                                    <span class="detail-label">
+
+                                        ASSET /
+                                        {formatNumber(index + 1)}
+
+                                    </span>
+
+                                </div>
+
+                                <h4>
+
+                                    {typeof asset === "string"
+                                        ? asset
+                                        : asset.name}
+
+                                </h4>
+
+                                {typeof asset !== "string" && (
+
+                                    <div class="asset-information">
+
+                                        {asset.type && (
+
+                                            <div class="asset-field">
+
+                                                <span>Type</span>
+
+                                                <strong>
+
+                                                    {asset.type}
+
+                                                </strong>
+
+                                            </div>
+
+                                        )}
+
+                                        {asset.identifier && (
+
+                                            <div class="asset-field">
+
+                                                <span>Identifier</span>
+
+                                                <code>
+
+                                                    {asset.identifier}
+
+                                                </code>
+
+                                            </div>
+
+                                        )}
+
+                                        {asset.status && (
+
+                                            <div class="asset-field">
+
+                                                <span>Status</span>
+
+                                                <strong>
+
+                                                    {asset.status}
+
+                                                </strong>
+
+                                            </div>
+
+                                        )}
+
+                                        {asset.description && (
+
+                                            <p>
+
+                                                {asset.description}
+
+                                            </p>
+
+                                        )}
+
+                                    </div>
+
+                                )}
+
+                            </article>
+
+                        )
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             INVESTIGATION TIMELINE
+             ================================== -->
+
+        {timeline.length > 0 && (
+
+            <section
+                class="investigation-section"
+                aria-label="Investigation timeline"
+            >
+
+                <div
+                    class="subsection-heading"
+                    data-reveal
+                >
+
+                    <span class="detail-label">
+
+                        Event correlation
+
+                    </span>
+
+                    <h3>Reconstructing the timeline.</h3>
+
+                    <p>
+
+                        Documented events and
+                        investigative actions
+                        associated with this case.
+
+                    </p>
+
+                </div>
+
+                <div class="timeline-panel glass">
+
+                    {availableTimelineTypes.length > 1 && (
+
+                        <div
+                            class="timeline-toolbar"
+                            data-timeline-toolbar
+                            hidden
+                        >
+
+                            <span class="detail-label">
+
+                                Filter timeline
+
+                            </span>
+
+                            <div
+                                class="timeline-filters"
+                                role="group"
+                                aria-label="Filter timeline events"
+                            >
+
+                                <button
+                                    type="button"
+                                    class="timeline-filter is-active"
+                                    data-timeline-filter="all"
+                                    aria-pressed="true"
+                                >
+
+                                    All events
+
+                                </button>
+
+                                {availableTimelineTypes.map(
+                                    ([id, label]) => (
+
+                                        <button
+                                            type="button"
+                                            class="timeline-filter"
+                                            data-timeline-filter={id}
+                                            aria-pressed="false"
+                                        >
+
+                                            {label}
+
+                                        </button>
+
+                                    )
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    )}
+
+                    <div class="timeline-information">
+
+                        <span>
+
+                            {hasSortableTimeline
+                                ? "Chronological order · UTC"
+                                : "Documented event order"}
+
+                        </span>
+
+                        <span
+                            data-timeline-count
+                            role="status"
+                            aria-live="polite"
+                        >
+
+                            {timeline.length}
+                            {timeline.length === 1
+                                ? " event"
+                                : " events"}
+
+                        </span>
+
+                    </div>
+
+                    <ol class="timeline-list">
+
+                        {timeline.map((event, index) => {
+
+                            const eventType =
+                                event.type ?? "observation";
+
+                            const iconPaths =
+                                timelineIcons[eventType] ??
+                                timelineIcons.observation;
+
+                            return (
+
+                                <li
+                                    class="timeline-event"
+                                    data-timeline-event
+                                    data-event-type={eventType}
+                                >
+
+                                    <div class="timeline-marker">
+
+                                        <svg
+                                            width="21"
+                                            height="21"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+
+                                            {iconPaths.map((path) => (
+
+                                                <path d={path} />
+
+                                            ))}
+
+                                        </svg>
+
+                                    </div>
+
+                                    <article class="timeline-card">
+
+                                        <div class="event-metadata">
+
+                                            <span class="event-index">
+
+                                                EVENT /
+                                                {formatNumber(index + 1)}
+
+                                            </span>
+
+                                            <span class="event-type">
+
+                                                {timelineTypes[eventType] ??
+                                                    eventType}
+
+                                            </span>
+
+                                        </div>
+
+                                        <span class="event-time">
+
+                                            {formatTimestamp(
+                                                event.timestamp
+                                            )}
+
+                                        </span>
+
+                                        <h4>{event.title}</h4>
+
+                                        <p>{event.description}</p>
+
+                                        {(event.source ||
+                                            event.evidenceId) && (
+
+                                            <div class="event-source">
+
+                                                {event.source && (
+
+                                                    <span>
+
+                                                        Source:
+                                                        {event.source}
+
+                                                    </span>
+
+                                                )}
+
+                                                {event.evidenceId && (
+
+                                                    <span>
+
+                                                        Evidence:
+                                                        {event.evidenceId}
+
+                                                    </span>
+
+                                                )}
+
+                                            </div>
+
+                                        )}
+
+                                    </article>
+
+                                </li>
+
+                            );
+
+                        })}
+
+                    </ol>
+
+                    <p class="timeline-note">
+
+                        Timeline entries reflect documented
+                        observations and actions.
+                        Temporal association alone does
+                        not establish causation.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             INDICATORS OF COMPROMISE
+             ================================== -->
+
+        {investigation.indicatorsOfCompromise.length > 0 && (
+
+            <section
+                class="investigation-section"
+                aria-label="Documented indicators"
+            >
+
+                <div
+                    class="subsection-heading"
+                    data-reveal
+                >
+
+                    <span class="detail-label">
+
+                        Threat analysis
+
+                    </span>
+
+                    <h3>Documented indicators.</h3>
+
+                    <p>
+
+                        Observables and potential indicators
+                        associated with this investigation.
+
+                    </p>
+
+                </div>
+
+                <div class="indicator-panel glass">
+
+                    <div class="indicator-table-wrapper">
+
+                        <table class="indicator-table">
+
+                            <caption class="sr-only">
+
+                                Investigation indicators,
+                                confidence, and assessment
+
+                            </caption>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th scope="col">Type</th>
+
+                                    <th scope="col">Indicator</th>
+
+                                    <th scope="col">Confidence</th>
+
+                                    <th scope="col">Assessment</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {investigation.indicatorsOfCompromise.map(
+                                    (indicator) => (
+
+                                        <tr>
+
+                                            <td>
+
+                                                <span class="indicator-type">
+
+                                                    {typeof indicator === "string"
+                                                        ? "Observable"
+                                                        : indicator.type}
+
+                                                </span>
+
+                                            </td>
+
+                                            <td>
+
+                                                <code class="indicator-value">
+
+                                                    {typeof indicator === "string"
+                                                        ? indicator
+                                                        : indicator.value}
+
+                                                </code>
+
+                                                {typeof indicator !== "string" &&
+                                                    indicator.context && (
+
+                                                        <p>
+
+                                                            {indicator.context}
+
+                                                        </p>
+
+                                                    )}
+
+                                            </td>
+
+                                            <td>
+
+                                                {typeof indicator === "string"
+                                                    ? "Not assessed"
+                                                    : indicator.confidence ||
+                                                        "Not assessed"}
+
+                                            </td>
+
+                                            <td>
+
+                                                {typeof indicator === "string"
+                                                    ? "Unverified"
+                                                    : indicator.status ||
+                                                        "Unverified"}
+
+                                            </td>
+
+                                        </tr>
+
+                                    )
+                                )}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="indicator-note">
+
+                        <svg
+                            width="19"
+                            height="19"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                        >
+
+                            <circle cx="12" cy="12" r="9" />
+
+                            <path d="M12 11v5M12 7h.01" />
+
+                        </svg>
+
+                        <p>
+
+                            An observable is not automatically
+                            evidence of compromise. Indicators
+                            require contextual analysis,
+                            corroboration, and appropriate
+                            confidence assessment.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             TRIAGE AND ESCALATION
+             ================================== -->
+
+        {(investigation.escalationDecision ||
+            investigation.disposition ||
+            investigation.classification) && (
+
+            <section
+                class="investigation-section"
+                aria-label="Analyst assessment"
+            >
+
+                <div
+                    class="subsection-heading"
+                    data-reveal
+                >
+
+                    <span class="detail-label">
+
+                        Analyst judgment
+
+                    </span>
+
+                    <h3>Triage and escalation.</h3>
+
+                </div>
+
+                <div class="decision-grid">
+
+                    {investigation.classification && (
+
+                        <article
+                            class="decision-card glass"
+                            data-reveal
+                        >
+
+                            <span class="detail-label">
+
+                                Classification
+
+                            </span>
+
+                            <h4>
+
+                                {investigation.classification}
+
+                            </h4>
+
+                        </article>
+
+                    )}
+
+                    {investigation.disposition && (
+
+                        <article
+                            class="decision-card glass"
+                            data-reveal
+                        >
+
+                            <span class="detail-label">
+
+                                Case disposition
+
+                            </span>
+
+                            <h4>
+
+                                {investigation.disposition}
+
+                            </h4>
+
+                        </article>
+
+                    )}
+
+                    {investigation.escalationDecision && (
+
+                        <article
+                            class="decision-card escalation-card glass"
+                            data-reveal
+                        >
+
+                            <div class="decision-heading">
+
+                                <svg
+                                    width="25"
+                                    height="25"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+
+                                    <path
+                                        d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"
+                                    />
+
+                                    <path d="m9 12 2 2 4-4" />
+
+                                </svg>
+
+                                <span class="detail-label">
+
+                                    Escalation decision
+
+                                </span>
+
+                            </div>
+
+                            <p>
+
+                                {investigation.escalationDecision}
+
+                            </p>
+
+                        </article>
+
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             RECOMMENDED RESPONSE ACTIONS
+             ================================== -->
+
+        {investigation.recommendedActions.length > 0 && (
+
+            <section
+                class="investigation-section"
+                aria-label="Recommended response actions"
+            >
+
+                <div
+                    class="subsection-heading"
+                    data-reveal
+                >
+
+                    <span class="detail-label">
+
+                        Incident response
+
+                    </span>
+
+                    <h3>Recommended actions.</h3>
+
+                    <p>
+
+                        Proposed defensive actions based
+                        on the documented assessment.
+
+                    </p>
+
+                </div>
+
+                <div class="response-list">
+
+                    {investigation.recommendedActions.map(
+                        (action, index) => (
+
+                            <article
+                                class="response-card glass"
+                                data-reveal
+                            >
+
+                                <span class="action-number">
+
+                                    {formatNumber(index + 1)}
+
+                                </span>
+
+                                <div class="action-content">
+
+                                    <h4>
+
+                                        {typeof action === "string"
+                                            ? `Recommended action ${index + 1}`
+                                            : action.title}
+
+                                    </h4>
+
+                                    <p>
+
+                                        {typeof action === "string"
+                                            ? action
+                                            : action.description}
+
+                                    </p>
+
+                                    {typeof action !== "string" &&
+                                        (action.priority ||
+                                            action.status) && (
+
+                                            <div class="action-tags">
+
+                                                {action.priority && (
+
+                                                    <span>
+
+                                                        Priority:
+                                                        {action.priority}
+
+                                                    </span>
+
+                                                )}
+
+                                                {action.status && (
+
+                                                    <span>
+
+                                                        Status:
+                                                        {action.status}
+
+                                                    </span>
+
+                                                )}
+
+                                            </div>
+
+                                        )}
+
+                                </div>
+
+                            </article>
+
+                        )
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             DOCUMENTATION INTEGRITY NOTE
+             ================================== -->
+
+        <div
+            class="investigation-disclaimer"
+            data-reveal
+        >
+
+            <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+            >
+
+                <rect
+                    x="5"
+                    y="10"
+                    width="14"
+                    height="11"
+                    rx="2"
+                />
+
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+            </svg>
+
+            <div>
+
+                <strong>
+
+                    Investigation integrity
+
+                </strong>
+
+                <p>
+
+                    Investigation conclusions should remain
+                    proportionate to the available evidence.
+                    Proposed actions must not be represented
+                    as executed actions, and sensitive
+                    information must be sanitized before
+                    publication.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+)}
+
+<script>
+
+    /* ======================================
+       INTERACTIVE TIMELINE FILTERING
+       ====================================== */
+
+    function initializeSOCInvestigations() {
+
+        const reports =
+            document.querySelectorAll<HTMLElement>(
+                "[data-soc-investigation]"
+            );
+
+        reports.forEach((report) => {
+
+            if (
+                report.dataset.initialized === "true"
+            ) {
+                return;
+            }
+
+            report.dataset.initialized = "true";
+
+            const toolbar =
+                report.querySelector<HTMLElement>(
+                    "[data-timeline-toolbar]"
+                );
+
+            const buttons = Array.from(
+                report.querySelectorAll<HTMLButtonElement>(
+                    "[data-timeline-filter]"
+                )
+            );
+
+            const events = Array.from(
+                report.querySelectorAll<HTMLElement>(
+                    "[data-timeline-event]"
+                )
+            );
+
+            const count =
+                report.querySelector<HTMLElement>(
+                    "[data-timeline-count]"
+                );
+
+            if (
+                !toolbar ||
+                buttons.length === 0
+            ) {
+                return;
+            }
+
+            toolbar.hidden = false;
+
+            function filterTimeline(type: string) {
+
+                let visibleCount = 0;
+
+                events.forEach((event) => {
+
+                    const visible =
+                        type === "all" ||
+                        event.dataset.eventType === type;
+
+                    event.hidden = !visible;
+
+                    if (visible) {
+
+                        visibleCount++;
+
+                    }
+
+                });
+
+                buttons.forEach((button) => {
+
+                    const active =
+                        button.dataset.timelineFilter ===
+                        type;
+
+                    button.classList.toggle(
+                        "is-active",
+                        active
+                    );
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(active)
+                    );
+
+                });
+
+                if (count) {
+
+                    count.textContent =
+                        `${visibleCount} of ${events.length} events`;
+
+                }
+
+            }
+
+            buttons.forEach((button) => {
+
+                button.addEventListener("click", () => {
+
+                    filterTimeline(
+                        button.dataset.timelineFilter ??
+                        "all"
+                    );
+
+                });
+
+            });
+
+            filterTimeline("all");
+
+        });
+
+    }
+
+    initializeSOCInvestigations();
+
+    document.addEventListener(
+        "astro:page-load",
+        initializeSOCInvestigations
+    );
+
+</script>
+
+<style>
+
+    /* ======================================
+       COMPONENT FOUNDATION
+       ====================================== */
+
+    .soc-investigation {
+
+        --soc-accent: #779c8b;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 26px;
+
+        min-width: 0;
+
+    }
+
+    .soc-investigation [hidden] {
+
+        display: none !important;
+
+    }
+
+    .detail-label {
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        line-height: 1.5;
+
+        letter-spacing: 0.08em;
+
+        text-transform: uppercase;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       INVESTIGATION HEADER
+       ====================================== */
+
+    .investigation-header {
+
+        padding: clamp(20px, 4vw, 34px);
+
+        border-radius: var(--radius-xl);
+
+    }
+
+    .header-top {
+
+        display: flex;
+
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 16px;
+
+    }
+
+    .investigation-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        flex-shrink: 0;
+
+        width: 60px;
+
+        height: 60px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-lg);
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-success);
+
+    }
+
+    .header-identity {
+
+        flex: 1;
+
+        min-width: 150px;
+
+    }
+
+    .header-identity h3 {
+
+        margin-top: 6px;
+
+        font-size:
+            clamp(1.4rem, 3vw, 2rem);
+
+        letter-spacing: -0.035em;
+
+    }
+
+    .report-status {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        padding: 8px 10px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        font-size: 10px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .report-status > span {
+
+        width: 6px;
+
+        height: 6px;
+
+        border-radius: 50%;
+
+        background: currentColor;
+
+    }
+
+    .report-status.completed {
+
+        color: var(--color-success);
+
+    }
+
+    .header-description {
+
+        margin-top: 20px;
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       CASE DETAILS
+       ====================================== */
+
+    .case-details-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 10px;
+
+        margin-top: 24px;
+
+    }
+
+    .case-detail {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 10px;
+
+        min-width: 0;
+
+        padding: 18px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface);
+
+    }
+
+    .case-detail strong {
+
+        font-size: 13px;
+
+        line-height: 1.6;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .severity-value {
+
+        text-transform: capitalize;
+
+    }
+
+    .severity-value.critical,
+    .severity-value.high {
+
+        border-left: 3px solid #c96e73;
+
+        padding-left: 9px;
+
+    }
+
+    .severity-value.medium {
+
+        color: var(--color-warning);
+
+    }
+
+    .severity-value.low,
+    .severity-value.informational,
+    .severity-value.unknown {
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       STATISTICS
+       ====================================== */
+
+    .investigation-statistics {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+
+        gap: 12px;
+
+    }
+
+    .statistic-card {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 10px;
+
+        min-width: 0;
+
+        padding: 20px;
+
+        border-radius: var(--radius-md);
+
+    }
+
+    .statistic-card strong {
+
+        font-size:
+            clamp(1.7rem, 3vw, 2.4rem);
+
+        line-height: 1;
+
+        letter-spacing: -0.05em;
+
+        font-variant-numeric: tabular-nums;
+
+    }
+
+    .statistic-card > span {
+
+        font-size: 11px;
+
+        line-height: 1.5;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       INVESTIGATION SECTIONS
+       ====================================== */
+
+    .investigation-section {
+
+        padding-top: 30px;
+
+        margin-top: 12px;
+
+        border-top:
+            1px solid var(--color-border);
+
+    }
+
+    .subsection-heading {
+
+        margin-bottom: 22px;
+
+    }
+
+    .subsection-heading h3 {
+
+        margin-block: 8px 12px;
+
+        font-size:
+            clamp(1.4rem, 3vw, 2rem);
+
+        letter-spacing: -0.035em;
+
+    }
+
+    .subsection-heading p {
+
+        max-width: 720px;
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       AFFECTED ASSETS
+       ====================================== */
+
+    .asset-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 14px;
+
+    }
+
+    .asset-card {
+
+        min-width: 0;
+
+        padding: 24px;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .asset-card-header {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 12px;
+
+        margin-bottom: 18px;
+
+    }
+
+    .asset-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        width: 40px;
+
+        height: 40px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-success);
+
+    }
+
+    .asset-card h4 {
+
+        font-size: 1.2rem;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .asset-information {
+
+        display: grid;
+
+        gap: 14px;
+
+        margin-top: 20px;
+
+    }
+
+    .asset-field {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        padding-bottom: 12px;
+
+        border-bottom:
+            1px solid var(--color-border);
+
+        font-size: 12px;
+
+    }
+
+    .asset-field > span {
+
+        color: var(--color-text-muted);
+
+    }
+
+    .asset-field strong {
+
+        font-weight: 500;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .asset-field code {
+
+        font-family: var(--font-mono);
+
+        font-size: 11px;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .asset-information p {
+
+        font-size: 12px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       TIMELINE PANEL
+       ====================================== */
+
+    .timeline-panel {
+
+        padding: clamp(18px, 4vw, 32px);
+
+        border-radius: var(--radius-xl);
+
+    }
+
+    .timeline-toolbar {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 12px;
+
+        padding-bottom: 24px;
+
+    }
+
+    .timeline-filters {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+    }
+
+    .timeline-filter {
+
+        padding: 10px 13px;
+
+        min-height: 40px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        background: var(--color-surface);
+
+        color: var(--color-text-secondary);
+
+        font: inherit;
+
+        font-size: 11px;
+
+        cursor: pointer;
+
+        transition:
+            background-color var(--transition-normal),
+            color var(--transition-normal);
+
+    }
+
+    .timeline-filter.is-active {
+
+        background: var(--color-accent);
+
+        color: var(--color-accent-contrast);
+
+    }
+
+    .timeline-information {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+        padding-bottom: 20px;
+
+        border-bottom:
+            1px solid var(--color-border);
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       EVENT TIMELINE
+       ====================================== */
+
+    .timeline-list {
+
+        position: relative;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 18px;
+
+        margin-top: 26px;
+
+        padding: 0;
+
+        list-style: none;
+
+    }
+
+    .timeline-event {
+
+        position: relative;
+
+        display: grid;
+
+        grid-template-columns:
+            42px minmax(0, 1fr);
+
+        gap: 18px;
+
+    }
+
+    .timeline-event::before {
+
+        content: "";
+
+        position: absolute;
+
+        top: 42px;
+
+        bottom: -18px;
+
+        left: 20px;
+
+        width: 1px;
+
+        background: var(--color-border);
+
+    }
+
+    .timeline-event:last-child::before {
+
+        display: none;
+
+    }
+
+    .timeline-marker {
+
+        position: relative;
+
+        display: grid;
+
+        place-items: center;
+
+        width: 42px;
+
+        height: 42px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-success);
+
+    }
+
+    .timeline-card {
+
+        min-width: 0;
+
+        padding: 20px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface);
+
+    }
+
+    .event-metadata {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+    }
+
+    .event-index {
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .event-type {
+
+        padding: 5px 8px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        font-size: 10px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .event-time {
+
+        display: block;
+
+        margin-top: 14px;
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        line-height: 1.6;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .timeline-card h4 {
+
+        margin-block: 10px;
+
+        font-size: 1.1rem;
+
+    }
+
+    .timeline-card p {
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        white-space: pre-line;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .event-source {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 10px 20px;
+
+        margin-top: 18px;
+
+        padding-top: 14px;
+
+        border-top:
+            1px solid var(--color-border);
+
+        font-size: 10px;
+
+        color: var(--color-text-muted);
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .timeline-note {
+
+        margin-top: 26px;
+
+        font-size: 11px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       INDICATORS TABLE
+       ====================================== */
+
+    .indicator-panel {
+
+        overflow: hidden;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .indicator-table-wrapper {
+
+        overflow-x: auto;
+
+        overscroll-behavior-x: contain;
+
+    }
+
+    .indicator-table {
+
+        width: 100%;
+
+        min-width: 650px;
+
+        border-collapse: collapse;
+
+        text-align: left;
+
+    }
+
+    .indicator-table th {
+
+        padding: 16px;
+
+        background: var(--color-surface-secondary);
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        font-weight: 500;
+
+        text-transform: uppercase;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .indicator-table td {
+
+        padding: 18px 16px;
+
+        border-top:
+            1px solid var(--color-border);
+
+        font-size: 12px;
+
+        line-height: 1.7;
+
+        vertical-align: top;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .indicator-type {
+
+        display: inline-block;
+
+        padding: 5px 8px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        font-size: 10px;
+
+    }
+
+    .indicator-value {
+
+        display: block;
+
+        max-width: 320px;
+
+        font-family: var(--font-mono);
+
+        font-size: 11px;
+
+        color: var(--color-text-primary);
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .indicator-table td p {
+
+        max-width: 320px;
+
+        margin-top: 10px;
+
+        font-size: 11px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .indicator-note {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+        padding: 20px;
+
+        border-top:
+            1px solid var(--color-border);
+
+    }
+
+    .indicator-note svg {
+
+        flex-shrink: 0;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .indicator-note p {
+
+        font-size: 11px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       TRIAGE DECISIONS
+       ====================================== */
+
+    .decision-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 14px;
+
+    }
+
+    .decision-card {
+
+        min-width: 0;
+
+        padding: 24px;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .decision-card h4 {
+
+        margin-top: 12px;
+
+        font-size: 1.15rem;
+
+        line-height: 1.6;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .escalation-card {
+
+        grid-column: 1 / -1;
+
+        border-left: 3px solid var(--soc-accent);
+
+    }
+
+    .decision-heading {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 12px;
+
+        color: var(--color-success);
+
+    }
+
+    .escalation-card p {
+
+        margin-top: 20px;
+
+        font-size: 14px;
+
+        line-height: 1.9;
+
+        white-space: pre-line;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       RECOMMENDED ACTIONS
+       ====================================== */
+
+    .response-list {
+
+        display: grid;
+
+        gap: 12px;
+
+    }
+
+    .response-card {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 18px;
+
+        padding: 24px;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .action-number {
+
+        display: grid;
+
+        place-items: center;
+
+        flex-shrink: 0;
+
+        width: 38px;
+
+        height: 38px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        font-family: var(--font-mono);
+
+        font-size: 12px;
+
+        color: var(--color-success);
+
+    }
+
+    .action-content {
+
+        flex: 1;
+
+        min-width: 0;
+
+    }
+
+    .action-content h4 {
+
+        font-size: 1.05rem;
+
+        line-height: 1.6;
+
+    }
+
+    .action-content p {
+
+        margin-top: 10px;
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        white-space: pre-line;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .action-tags {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        margin-top: 14px;
+
+    }
+
+    .action-tags > span {
+
+        padding: 6px 9px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        background: var(--color-surface);
+
+        font-size: 10px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       DOCUMENTATION INTEGRITY
+       ====================================== */
+
+    .investigation-disclaimer {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 14px;
+
+        margin-top: 10px;
+
+        padding: 20px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface);
+
+    }
+
+    .investigation-disclaimer svg {
+
+        flex-shrink: 0;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .investigation-disclaimer strong {
+
+        font-size: 12px;
+
+    }
+
+    .investigation-disclaimer p {
+
+        margin-top: 8px;
+
+        font-size: 11px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       TABLET RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 900px) {
+
+        .case-details-grid {
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+        }
+
+        .investigation-statistics {
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+        }
+
+    }
+
+    /* ======================================
+       MOBILE RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 600px) {
+
+        .soc-investigation {
+
+            gap: 18px;
+
+        }
+
+        .investigation-icon {
+
+            width: 48px;
+
+            height: 48px;
+
+        }
+
+        .header-top {
+
+            gap: 12px;
+
+        }
+
+        .case-details-grid {
+
+            gap: 8px;
+
+        }
+
+        .case-detail {
+
+            padding: 13px;
+
+        }
+
+        .case-detail strong {
+
+            font-size: 12px;
+
+        }
+
+        .statistic-card {
+
+            padding: 16px;
+
+        }
+
+        .asset-grid,
+        .decision-grid {
+
+            grid-template-columns: 1fr;
+
+        }
+
+        .timeline-event {
+
+            grid-template-columns:
+                32px minmax(0, 1fr);
+
+            gap: 10px;
+
+        }
+
+        .timeline-marker {
+
+            width: 32px;
+
+            height: 32px;
+
+        }
+
+        .timeline-marker svg {
+
+            width: 17px;
+
+            height: 17px;
+
+        }
+
+        .timeline-event::before {
+
+            top: 32px;
+
+            left: 15px;
+
+        }
+
+        .timeline-card {
+
+            padding: 15px;
+
+        }
+
+        .timeline-card p {
+
+            font-size: 12px;
+
+        }
+
+        .timeline-filter {
+
+            min-height: 44px;
+
+        }
+
+        .response-card {
+
+            gap: 12px;
+
+            padding: 18px;
+
+        }
+
+        .action-number {
+
+            width: 30px;
+
+            height: 30px;
+
+        }
+
+        .asset-card,
+        .decision-card {
+
+            padding: 20px;
+
+        }
+
+    }
+
+    @media (max-width: 340px) {
+
+        .case-details-grid {
+
+            grid-template-columns: 1fr;
+
+        }
+
+    }
+
+    /* ======================================
+       REDUCED MOTION ACCESSIBILITY
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .timeline-filter {
+
+            transition: none !important;
+
+        }
+
+    }
+
+    :global(html[data-animations="false"])
+        .timeline-filter {
+
+        transition: none !important;
+
+    }
+
+</style>

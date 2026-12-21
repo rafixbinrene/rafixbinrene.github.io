@@ -1,0 +1,1528 @@
+
+---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Cybersecurity Activity Card
+   ========================================== */
+
+import cybersecurityData from "../../data/cybersecurity.json";
+
+type Activity = (typeof cybersecurityData.activities)[number];
+
+interface Props {
+    activity: Activity;
+    index?: number;
+}
+
+const {
+    activity,
+    index = 0
+} = Astro.props;
+
+/* ==========================================
+   ACTIVITY METADATA
+   ========================================== */
+
+const category = cybersecurityData.categories.find(
+    (item) => item.id === activity.category
+);
+
+const activityType = cybersecurityData.activityTypes.find(
+    (item) => item.id === activity.type
+);
+
+const status = cybersecurityData.statuses.find(
+    (item) => item.id === activity.status
+);
+
+const difficulty = cybersecurityData.difficultyLevels.find(
+    (item) => item.id === activity.difficulty
+);
+
+const display = cybersecurityData.display;
+
+const categoryName =
+    category?.name ?? "Cybersecurity";
+
+const typeName =
+    activityType?.name ?? "Security Activity";
+
+const statusLabel =
+    status?.label ?? activity.status;
+
+const difficultyLabel =
+    difficulty?.label ?? "Not specified";
+
+const difficultyLevel =
+    difficulty?.level ?? 0;
+
+const formatNumber = (number: number) =>
+    String(number).padStart(2, "0");
+
+/* ==========================================
+   PUBLICATION RULES
+   ========================================== */
+
+const isPublished = activity.published === true;
+
+const hasCaseStudy =
+    isPublished &&
+    activity.caseStudy.enabled === true;
+
+const isVisible =
+    isPublished &&
+    activity.status !== "archived" &&
+    category?.enabled !== false &&
+    (
+        activity.status === "completed" ||
+
+        (
+            activity.status === "in-progress" &&
+            cybersecurityData.section.showInProgressActivities
+        ) ||
+
+        (
+            activity.status === "planned" &&
+            cybersecurityData.section.showPlannedActivities
+        )
+    );
+
+const activityURL = hasCaseStudy
+    ? `/cybersecurity/${activity.slug}/`
+    : "";
+
+const evidenceCount =
+    activity.evidence.length;
+
+const objectiveCount =
+    activity.objectives.length;
+
+/* ==========================================
+   TECHNOLOGY DISPLAY
+   ========================================== */
+
+const visibleTools =
+    activity.tools.slice(0, 4);
+
+const remainingTools =
+    Math.max(0, activity.tools.length - 4);
+
+const visibleCompetencies =
+    activity.competencies.slice(0, 3);
+
+const remainingCompetencies =
+    Math.max(0, activity.competencies.length - 3);
+
+/* ==========================================
+   DATE FORMATTING
+   ========================================== */
+
+function formatDate(value: string | null) {
+
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    return new Intl.DateTimeFormat("en", {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+    }).format(date);
+
+}
+
+const completionDate =
+    formatDate(activity.dates.completed);
+
+/* ==========================================
+   CATEGORY ICONS
+   ========================================== */
+
+const icons: Record<string, string[]> = {
+
+    network: [
+        "M9 2h6v6H9z",
+        "M2 16h6v6H2z",
+        "M16 16h6v6h-6z",
+        "M12 8v4",
+        "M5 16v-4h14v4"
+    ],
+
+    monitor: [
+        "M3 4h18v13H3z",
+        "M8 21h8",
+        "M12 17v4"
+    ],
+
+    terminal: [
+        "M3 4h18v16H3z",
+        "m7 8 4 4-4 4",
+        "M14 16h3"
+    ],
+
+    "shield-check": [
+        "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z",
+        "m9 12 2 2 4-4"
+    ],
+
+    activity: [
+        "M2 12h5l3-8 4 16 3-8h5"
+    ],
+
+    fingerprint: [
+        "M12 11a2 2 0 0 0-2 2v2",
+        "M6 13a6 6 0 0 1 12 0v2",
+        "M3 11a9 9 0 0 1 18 0",
+        "M7 20c2-2 3-4 3-7",
+        "M14 13v3c0 2-1 4-2 6",
+        "M18 18v3"
+    ],
+
+    radar: [
+        "M12 2a10 10 0 1 0 10 10",
+        "M12 6a6 6 0 1 0 6 6",
+        "M12 10a2 2 0 1 0 2 2",
+        "M12 12 22 2"
+    ],
+
+    "scan-search": [
+        "M8 3H5a2 2 0 0 0-2 2v3",
+        "M16 3h3a2 2 0 0 1 2 2v3",
+        "M21 16v3a2 2 0 0 1-2 2h-3",
+        "M8 21H5a2 2 0 0 1-2-2v-3",
+        "M11 7a4 4 0 1 0 0 8a4 4 0 0 0 0-8",
+        "m14 14 3 3"
+    ],
+
+    code: [
+        "m8 6-6 6 6 6",
+        "m16 6 6 6-6 6",
+        "m14 4-4 16"
+    ],
+
+    search: [
+        "M10 3a7 7 0 1 0 0 14a7 7 0 0 0 0-14",
+        "m15 15 6 6"
+    ],
+
+    lock: [
+        "M5 10h14v11H5z",
+        "M8 10V7a4 4 0 0 1 8 0v3",
+        "M12 14v3"
+    ]
+
+};
+
+const iconPaths =
+    icons[category?.icon ?? "shield-check"] ??
+    icons["shield-check"];
+
+const searchableText = [
+    activity.title,
+    activity.subtitle,
+    activity.description,
+    categoryName,
+    typeName,
+    ...activity.tools,
+    ...activity.competencies
+].join(" ").toLowerCase();
+
+---
+
+{isVisible && (
+
+    <article
+        class="cybersecurity-card glass"
+        data-cybersecurity-card
+        data-activity-id={activity.id}
+        data-category={activity.category}
+        data-type={activity.type}
+        data-status={activity.status}
+        data-difficulty={activity.difficulty}
+        data-search={searchableText}
+        data-order={activity.order}
+        data-completed={activity.dates.completed ?? ""}
+        data-updated={activity.dates.updated ?? ""}
+        data-featured={String(activity.featured)}
+        data-reveal
+        data-reveal-delay={Math.min(index * 60, 300)}
+    >
+
+        <!-- ==================================
+             CARD HEADER
+             ================================== -->
+
+        <header class="activity-header">
+
+            <div class="category-icon">
+
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+
+                    {iconPaths.map((path) => (
+
+                        <path d={path} />
+
+                    ))}
+
+                </svg>
+
+            </div>
+
+            <div class="activity-category">
+
+                <span class="category-name">
+
+                    {categoryName}
+
+                </span>
+
+                <span class="activity-type">
+
+                    {typeName}
+
+                </span>
+
+            </div>
+
+            {display.showStatus && (
+
+                <span
+                    class:list={[
+                        "activity-status",
+                        activity.status
+                    ]}
+                >
+
+                    <span
+                        class="status-dot"
+                        aria-hidden="true"
+                    ></span>
+
+                    {statusLabel}
+
+                </span>
+
+            )}
+
+        </header>
+
+        <!-- ==================================
+             OPTIONAL COVER IMAGE
+             ================================== -->
+
+        {activity.media.cover && (
+
+            <figure class="activity-cover">
+
+                <img
+                    src={activity.media.cover}
+                    alt={`${activity.title} documentation preview`}
+                    loading="lazy"
+                    decoding="async"
+                />
+
+            </figure>
+
+        )}
+
+        <!-- ==================================
+             ACTIVITY INFORMATION
+             ================================== -->
+
+        <div class="activity-content">
+
+            <div class="activity-reference">
+
+                <span>
+
+                    {activity.type === "investigation"
+                        ? "CASE"
+                        : activity.type.toUpperCase()}
+
+                    / {formatNumber(activity.order)}
+
+                </span>
+
+                {display.showCompletionDate &&
+                    completionDate && (
+
+                        <time datetime={activity.dates.completed ?? ""}>
+
+                            {completionDate}
+
+                        </time>
+
+                    )}
+
+            </div>
+
+            <h3 class="activity-title">
+
+                {activity.title}
+
+            </h3>
+
+            {activity.subtitle && (
+
+                <p class="activity-subtitle">
+
+                    {activity.subtitle}
+
+                </p>
+
+            )}
+
+            <p class="activity-description">
+
+                {activity.description}
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             DIFFICULTY AND ENVIRONMENT
+             ================================== -->
+
+        <div class="activity-metadata">
+
+            {display.showDifficulty && (
+
+                <div class="metadata-item">
+
+                    <span
+                        class="difficulty-indicator"
+                        aria-hidden="true"
+                    >
+
+                        {[1, 2, 3].map((level) => (
+
+                            <i
+                                class:list={[
+                                    "difficulty-bar",
+                                    {
+                                        "is-filled":
+                                            level <= difficultyLevel
+                                    }
+                                ]}
+                            ></i>
+
+                        ))}
+
+                    </span>
+
+                    <span>{difficultyLabel}</span>
+
+                </div>
+
+            )}
+
+            <div class="metadata-item">
+
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                >
+                    <rect
+                        x="3"
+                        y="3"
+                        width="18"
+                        height="8"
+                        rx="2"
+                    />
+
+                    <rect
+                        x="3"
+                        y="13"
+                        width="18"
+                        height="8"
+                        rx="2"
+                    />
+
+                    <path d="M7 7h.01M7 17h.01" />
+
+                </svg>
+
+                <span>
+
+                    {activity.environment.type}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             TOOLS AND TECHNOLOGIES
+             ================================== -->
+
+        {display.showTools &&
+            activity.tools.length > 0 && (
+
+                <div class="activity-tools">
+
+                    <span class="detail-label">
+
+                        {activity.status === "planned"
+                            ? "Planned Tools"
+                            : "Tools & Technologies"}
+
+                    </span>
+
+                    <div class="tag-list">
+
+                        {visibleTools.map((tool) => (
+
+                            <span class="technology-tag">
+
+                                {tool}
+
+                            </span>
+
+                        ))}
+
+                        {remainingTools > 0 && (
+
+                            <span
+                                class="technology-tag additional-tag"
+                                title={activity.tools.slice(4).join(", ")}
+                            >
+
+                                +{remainingTools}
+
+                            </span>
+
+                        )}
+
+                    </div>
+
+                </div>
+
+            )}
+
+        <!-- ==================================
+             SECURITY COMPETENCIES
+             ================================== -->
+
+        {display.showCompetencies &&
+            activity.competencies.length > 0 && (
+
+                <div class="activity-competencies">
+
+                    <span class="detail-label">
+
+                        {activity.status === "completed"
+                            ? "Competencies Practiced"
+                            : "Learning Focus"}
+
+                    </span>
+
+                    <div class="competency-list">
+
+                        {visibleCompetencies.map((competency) => (
+
+                            <span class="competency-item">
+
+                                <span aria-hidden="true"></span>
+
+                                {competency}
+
+                            </span>
+
+                        ))}
+
+                        {remainingCompetencies > 0 && (
+
+                            <span
+                                class="remaining-competencies"
+                                title={activity.competencies.slice(3).join(", ")}
+                            >
+
+                                +{remainingCompetencies} more
+
+                            </span>
+
+                        )}
+
+                    </div>
+
+                </div>
+
+            )}
+
+        <!-- ==================================
+             ACTIVITY STATISTICS
+             ================================== -->
+
+        <div class="activity-statistics">
+
+            <div class="statistic-item">
+
+                <span class="statistic-label">
+
+                    Learning objectives
+
+                </span>
+
+                <strong>
+
+                    {formatNumber(objectiveCount)}
+
+                </strong>
+
+            </div>
+
+            {display.showEvidenceCount && (
+
+                <div class="statistic-item">
+
+                    <span class="statistic-label">
+
+                        Evidence items
+
+                    </span>
+
+                    <strong>
+
+                        {formatNumber(evidenceCount)}
+
+                    </strong>
+
+                </div>
+
+            )}
+
+        </div>
+
+        <!-- ==================================
+             DOCUMENTATION LINK
+             ================================== -->
+
+        <footer class="activity-footer">
+
+            {activityURL ? (
+
+                <a
+                    href={activityURL}
+                    class="activity-link"
+                    aria-label={`View ${activity.title} documentation`}
+                >
+
+                    <span>
+
+                        {activity.type === "investigation"
+                            ? "View investigation"
+                            : "View documentation"}
+
+                    </span>
+
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M7 17 17 7" />
+                        <path d="M7 7h10v10" />
+
+                    </svg>
+
+                </a>
+
+            ) : (
+
+                <div class="documentation-unavailable">
+
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="5"
+                            y="10"
+                            width="14"
+                            height="11"
+                            rx="2"
+                        />
+
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+                    </svg>
+
+                    <span>
+
+                        Documentation not yet available
+
+                    </span>
+
+                </div>
+
+            )}
+
+        </footer>
+
+    </article>
+
+)}
+
+<style>
+
+    /* ======================================
+       CARD FOUNDATION
+       ====================================== */
+
+    .cybersecurity-card {
+
+        --security-accent: #779c8b;
+
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+
+        min-width: 0;
+        height: 100%;
+
+        padding: clamp(18px, 3vw, 26px);
+
+        gap: 20px;
+
+        border-radius: var(--radius-lg);
+
+        overflow: hidden;
+
+        transition:
+            border-color var(--transition-normal),
+            box-shadow var(--transition-normal),
+            transform var(--transition-normal);
+
+    }
+
+    .cybersecurity-card[hidden] {
+        display: none !important;
+    }
+
+    @media (hover: hover) {
+
+        .cybersecurity-card:hover {
+
+            border-color: var(--color-text-muted);
+
+            box-shadow: var(--shadow-md);
+
+            transform: translateY(-4px);
+
+        }
+
+    }
+
+    /* ======================================
+       ACTIVITY HEADER
+       ====================================== */
+
+    .activity-header {
+
+        display: flex;
+
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+        padding-bottom: 18px;
+
+        border-bottom:
+            1px solid var(--color-border);
+
+    }
+
+    .category-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        width: 46px;
+        height: 46px;
+
+        flex-shrink: 0;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-md);
+
+        background:
+            var(--color-surface-secondary);
+
+        color:
+            var(--color-success, #779c8b);
+
+    }
+
+    .activity-category {
+
+        display: flex;
+
+        flex-direction: column;
+
+        flex: 1;
+
+        min-width: 120px;
+
+        gap: 5px;
+
+    }
+
+    .category-name {
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        line-height: 1.5;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.07em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .activity-type {
+
+        font-size: 11px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       ACTIVITY STATUS
+       ====================================== */
+
+    .activity-status {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        padding: 6px 8px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-sm);
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        white-space: nowrap;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .status-dot {
+
+        width: 6px;
+        height: 6px;
+
+        flex-shrink: 0;
+
+        border-radius: 50%;
+
+        background: currentColor;
+
+    }
+
+    .activity-status.completed {
+
+        color: var(--color-success);
+
+    }
+
+    .activity-status.in-progress {
+
+        color: var(--color-warning);
+
+    }
+
+    .activity-status.planned {
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       ACTIVITY COVER
+       ====================================== */
+
+    .activity-cover {
+
+        margin: 0;
+
+        aspect-ratio: 16 / 9;
+
+        overflow: hidden;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-md);
+
+        background:
+            var(--color-surface-secondary);
+
+    }
+
+    .activity-cover img {
+
+        display: block;
+
+        width: 100%;
+        height: 100%;
+
+        object-fit: contain;
+
+        transition:
+            transform 500ms ease;
+
+    }
+
+    @media (hover: hover) {
+
+        .cybersecurity-card:hover
+            .activity-cover img {
+
+            transform: scale(1.025);
+
+        }
+
+    }
+
+    /* ======================================
+       ACTIVITY INFORMATION
+       ====================================== */
+
+    .activity-content {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 9px;
+
+    }
+
+    .activity-reference {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        letter-spacing: 0.08em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .activity-title {
+
+        margin: 0;
+
+        font-size:
+            clamp(1.3rem, 2.4vw, 1.75rem);
+
+        line-height: 1.25;
+
+        letter-spacing: -0.035em;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .activity-subtitle {
+
+        font-size: 11px;
+
+        line-height: 1.6;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .activity-description {
+
+        margin-top: 5px;
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       ACTIVITY METADATA
+       ====================================== */
+
+    .activity-metadata {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+        padding: 12px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-md);
+
+        background:
+            var(--color-surface);
+
+    }
+
+    .metadata-item {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        font-size: 10px;
+
+        line-height: 1.5;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .metadata-item svg {
+
+        flex-shrink: 0;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* DIFFICULTY INDICATOR */
+
+    .difficulty-indicator {
+
+        display: flex;
+
+        align-items: flex-end;
+
+        gap: 3px;
+
+        height: 15px;
+
+        flex-shrink: 0;
+
+    }
+
+    .difficulty-bar {
+
+        display: block;
+
+        width: 4px;
+
+        border-radius: 1px;
+
+        background: var(--color-border);
+
+    }
+
+    .difficulty-bar:nth-child(1) {
+        height: 6px;
+    }
+
+    .difficulty-bar:nth-child(2) {
+        height: 10px;
+    }
+
+    .difficulty-bar:nth-child(3) {
+        height: 14px;
+    }
+
+    .difficulty-bar.is-filled {
+
+        background:
+            var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       TOOLS AND TECHNOLOGIES
+       ====================================== */
+
+    .activity-tools,
+    .activity-competencies {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 10px;
+
+    }
+
+    .detail-label {
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.09em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .tag-list {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 6px;
+
+    }
+
+    .technology-tag {
+
+        display: inline-block;
+
+        padding: 6px 9px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-sm);
+
+        background:
+            var(--color-surface-secondary);
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        line-height: 1.5;
+
+        color: var(--color-text-secondary);
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .additional-tag {
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       SECURITY COMPETENCIES
+       ====================================== */
+
+    .competency-list {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 8px;
+
+    }
+
+    .competency-item {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 9px;
+
+        font-size: 11px;
+
+        line-height: 1.6;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .competency-item > span {
+
+        width: 5px;
+        height: 5px;
+
+        flex-shrink: 0;
+
+        border-radius: 1px;
+
+        background:
+            var(--color-text-muted);
+
+        transform: rotate(45deg);
+
+    }
+
+    .remaining-competencies {
+
+        padding-left: 14px;
+
+        font-size: 10px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       ACTIVITY STATISTICS
+       ====================================== */
+
+    .activity-statistics {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 16px;
+
+        margin-top: auto;
+
+        padding-top: 18px;
+
+        border-top:
+            1px solid var(--color-border);
+
+    }
+
+    .statistic-item {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 7px;
+
+    }
+
+    .statistic-label {
+
+        font-size: 10px;
+
+        line-height: 1.5;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .statistic-item strong {
+
+        font-size: 1.5rem;
+
+        font-weight: 600;
+
+        line-height: 1;
+
+        letter-spacing: -0.04em;
+
+        font-variant-numeric: tabular-nums;
+
+        color: var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       ACTIVITY FOOTER
+       ====================================== */
+
+    .activity-footer {
+
+        margin-top: 0;
+
+    }
+
+    .activity-link {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 12px;
+
+        min-height: 46px;
+
+        padding: 12px 15px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-md);
+
+        background:
+            var(--color-surface-secondary);
+
+        color:
+            var(--color-text-primary);
+
+        font-size: 12px;
+
+        font-weight: 500;
+
+        text-decoration: none;
+
+        transition:
+            background-color var(--transition-normal),
+            color var(--transition-normal),
+            border-color var(--transition-normal);
+
+    }
+
+    .activity-link svg {
+
+        flex-shrink: 0;
+
+        transition:
+            transform var(--transition-normal);
+
+    }
+
+    @media (hover: hover) {
+
+        .activity-link:hover {
+
+            background: var(--color-accent);
+
+            color: var(--color-accent-contrast);
+
+            border-color: var(--color-accent);
+
+        }
+
+        .activity-link:hover svg {
+
+            transform: translate(2px, -2px);
+
+        }
+
+    }
+
+    .documentation-unavailable {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 9px;
+
+        min-height: 46px;
+
+        padding: 12px 15px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-md);
+
+        background:
+            var(--color-surface);
+
+        color:
+            var(--color-text-muted);
+
+        font-size: 11px;
+
+        line-height: 1.6;
+
+    }
+
+    .documentation-unavailable svg {
+
+        flex-shrink: 0;
+
+    }
+
+    /* ======================================
+       MOBILE RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 600px) {
+
+        .cybersecurity-card {
+
+            padding: 18px;
+
+            gap: 16px;
+
+        }
+
+        .activity-header {
+
+            gap: 10px;
+
+            padding-bottom: 15px;
+
+        }
+
+        .category-icon {
+
+            width: 40px;
+            height: 40px;
+
+        }
+
+        .activity-category {
+
+            min-width: 100px;
+
+        }
+
+        .category-name {
+
+            font-size: 8px;
+
+        }
+
+        .activity-title {
+
+            font-size: 1.35rem;
+
+        }
+
+        .activity-description {
+
+            font-size: 12px;
+
+        }
+
+        .activity-statistics {
+
+            padding-top: 15px;
+
+        }
+
+        .statistic-item strong {
+
+            font-size: 1.4rem;
+
+        }
+
+    }
+
+    /* ======================================
+       REDUCED MOTION ACCESSIBILITY
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .cybersecurity-card,
+        .activity-cover img,
+        .activity-link,
+        .activity-link svg {
+
+            transition: none !important;
+
+        }
+
+        .cybersecurity-card:hover,
+        .cybersecurity-card:hover
+            .activity-cover img,
+        .activity-link:hover svg {
+
+            transform: none;
+
+        }
+
+    }
+
+    :global(html[data-animations="false"])
+        .cybersecurity-card,
+
+    :global(html[data-animations="false"])
+        .activity-cover img,
+
+    :global(html[data-animations="false"])
+        .activity-link,
+
+    :global(html[data-animations="false"])
+        .activity-link svg {
+
+        transition: none !important;
+
+        transform: none !important;
+
+    }
+
+</style>

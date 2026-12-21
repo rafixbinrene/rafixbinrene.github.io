@@ -1,0 +1,912 @@
+
+---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Floating Glass Navigation
+   ========================================== */
+
+import profile from "../../data/profile.json";
+import cybersecurityData from "../../data/cybersecurity.json";
+import ThemeToggle from "../interactive/ThemeToggle.astro";
+
+/* ==========================================
+   NAVIGATION CONFIGURATION
+   ========================================== */
+
+const navigation = [
+    { label: "Work", href: "/#work" },
+
+    ...(cybersecurityData.section.enabled
+        ? [
+            {
+                label: "Cybersecurity",
+                href: `/#${cybersecurityData.section.id}`
+            }
+        ]
+        : []),
+
+    { label: "Skills", href: "/#skills" },
+    { label: "About", href: "/#about" },
+    { label: "Credentials", href: "/#credentials" },
+    { label: "Journey", href: "/#journey" }
+];
+---
+
+<header
+    class="navigation-wrapper"
+    data-navbar
+>
+
+    <nav
+        class="navbar"
+        aria-label="Main navigation"
+    >
+
+        <!-- ==================================
+             PERSONAL BRANDING
+             ================================== -->
+
+        <a
+            href="/"
+            class="brand"
+            aria-label="Return to homepage"
+        >
+
+            <span class="brand-logo">
+                {profile.identity.initials}
+            </span>
+
+            <span class="brand-name">
+                {profile.identity.brandName}
+            </span>
+
+        </a>
+
+        <!-- ==================================
+             DESKTOP NAVIGATION
+             ================================== -->
+
+        <div class="desktop-navigation">
+
+            {navigation.map((item) => (
+
+                <a
+                    href={item.href}
+                    class="nav-link"
+                    data-nav-link
+                >
+
+                    {item.label}
+
+                </a>
+
+            ))}
+
+        </div>
+
+        <!-- ==================================
+             NAVIGATION ACTIONS
+             ================================== -->
+
+        <div class="navigation-actions">
+
+            <ThemeToggle />
+
+            <a
+                href="/#contact"
+                class="contact-button desktop-contact"
+            >
+
+                Let's Talk
+
+                <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+
+                </svg>
+
+            </a>
+
+            <!-- MOBILE MENU BUTTON -->
+
+            <button
+                type="button"
+                class="menu-toggle"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="mobile-navigation"
+                data-menu-toggle
+            >
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </button>
+
+        </div>
+
+    </nav>
+
+    <!-- ======================================
+         MOBILE NAVIGATION
+         ====================================== -->
+
+    <div
+        id="mobile-navigation"
+        class="mobile-navigation"
+        data-mobile-navigation
+        hidden
+    >
+
+        {navigation.map((item) => (
+
+            <a
+                href={item.href}
+                class="mobile-link"
+                data-nav-link
+            >
+
+                {item.label}
+
+                <span aria-hidden="true">↗</span>
+
+            </a>
+
+        ))}
+
+        <a
+            href="/#contact"
+            class="contact-button mobile-contact"
+            data-nav-link
+        >
+
+            Let's Talk ↗
+
+        </a>
+
+    </div>
+
+</header>
+
+<script>
+
+    /* ======================================
+       NAVIGATION CONTROLLER
+       ====================================== */
+
+    function initializeNavigation() {
+
+        const navbar =
+            document.querySelector<HTMLElement>(
+                "[data-navbar]"
+            );
+
+        if (!navbar) return;
+
+        if (
+            navbar.dataset.initialized === "true"
+        ) {
+            return;
+        }
+
+        const toggle =
+            navbar.querySelector<HTMLButtonElement>(
+                "[data-menu-toggle]"
+            );
+
+        const menu =
+            navbar.querySelector<HTMLElement>(
+                "[data-mobile-navigation]"
+            );
+
+        if (!toggle || !menu) return;
+
+        navbar.dataset.initialized = "true";
+
+        /* ==================================
+           MOBILE MENU STATE
+           ================================== */
+
+        function setMenu(open: boolean) {
+
+            if (!toggle || !menu) return;
+
+            toggle.setAttribute(
+                "aria-expanded",
+                String(open)
+            );
+
+            toggle.setAttribute(
+                "aria-label",
+                open
+                    ? "Close navigation menu"
+                    : "Open navigation menu"
+            );
+
+            menu.hidden = !open;
+
+        }
+
+        /* ==================================
+           MENU TOGGLE
+           ================================== */
+
+        toggle.addEventListener("click", () => {
+
+            const isOpen =
+                toggle.getAttribute("aria-expanded")
+                    === "true";
+
+            setMenu(!isOpen);
+
+        });
+
+        /* ==================================
+           CLOSE AFTER NAVIGATION
+           ================================== */
+
+        navbar
+            .querySelectorAll("[data-nav-link]")
+            .forEach((link) => {
+
+                link.addEventListener("click", () => {
+
+                    setMenu(false);
+
+                });
+
+            });
+
+        /* ==================================
+           KEYBOARD ACCESSIBILITY
+           ================================== */
+
+        navbar.addEventListener("keydown", (event) => {
+
+            if (
+                event.key === "Escape" &&
+                toggle.getAttribute("aria-expanded")
+                    === "true"
+            ) {
+
+                setMenu(false);
+
+                toggle.focus();
+
+            }
+
+        });
+
+        /* ==================================
+           OUTSIDE CLICK
+           ================================== */
+
+        document.addEventListener("click", (event) => {
+
+            if (
+                event.target instanceof Node &&
+                !navbar.contains(event.target)
+            ) {
+
+                setMenu(false);
+
+            }
+
+        });
+
+        /* ==================================
+           RESPONSIVE MENU RESET
+           ================================== */
+
+        const desktopQuery =
+            window.matchMedia("(min-width: 1101px)");
+
+        desktopQuery.addEventListener("change", (event) => {
+
+            if (event.matches) {
+
+                setMenu(false);
+
+            }
+
+        });
+
+    }
+
+    initializeNavigation();
+
+    document.addEventListener(
+        "astro:page-load",
+        initializeNavigation
+    );
+
+</script>
+
+<style>
+
+    /* ======================================
+       FLOATING NAVIGATION
+       ====================================== */
+
+    .navigation-wrapper {
+
+        position: fixed;
+
+        top: var(--navigation-offset);
+
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        width: calc(100% - 40px);
+
+        max-width: 1200px;
+
+        z-index: var(--z-navigation);
+
+    }
+
+    .navbar {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 20px;
+
+        min-height: var(--navigation-height);
+
+        padding: 10px 16px;
+
+        background: var(--glass-navigation);
+
+        border: 1px solid var(--glass-border);
+
+        border-radius: var(--radius-lg);
+
+        backdrop-filter: blur(var(--glass-blur));
+
+        -webkit-backdrop-filter:
+            blur(var(--glass-blur));
+
+        box-shadow: var(--shadow-md);
+
+        animation:
+            fade-down
+            var(--duration-cinematic)
+            var(--ease-cinematic)
+            both;
+
+        transition:
+            background-color var(--transition-slow),
+            border-color var(--transition-normal);
+
+    }
+
+    /* ======================================
+       BRAND IDENTITY
+       ====================================== */
+
+    .brand {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 12px;
+
+        flex-shrink: 0;
+
+    }
+
+    .brand-logo {
+
+        display: grid;
+
+        place-items: center;
+
+        width: 38px;
+
+        height: 38px;
+
+        background: var(--color-accent);
+
+        color: var(--color-accent-contrast);
+
+        border-radius: 9px;
+
+        font-family: var(--font-heading);
+
+        font-size: 12px;
+
+        font-weight: 800;
+
+        letter-spacing: -0.06em;
+
+        transition:
+            transform var(--transition-normal),
+            background-color var(--transition-normal);
+
+    }
+
+    .brand-name {
+
+        font-family: var(--font-heading);
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        letter-spacing: 0.18em;
+
+    }
+
+    .brand:hover .brand-logo {
+
+        transform: rotate(-6deg);
+
+    }
+
+    /* ======================================
+       DESKTOP NAVIGATION
+       ====================================== */
+
+    .desktop-navigation {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: clamp(12px, 1.6vw, 24px);
+
+    }
+
+    .nav-link {
+
+        position: relative;
+
+        padding-block: 10px;
+
+        color: var(--color-text-secondary);
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        font-weight: 500;
+
+        letter-spacing: 0.07em;
+
+        text-transform: uppercase;
+
+        white-space: nowrap;
+
+        transition:
+            color var(--transition-normal);
+
+    }
+
+    .nav-link::after {
+
+        content: "";
+
+        position: absolute;
+
+        left: 0;
+
+        bottom: 5px;
+
+        width: 100%;
+
+        height: 1px;
+
+        background: var(--color-accent);
+
+        transform: scaleX(0);
+
+        transform-origin: right;
+
+        transition:
+            transform var(--transition-normal);
+
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+
+        color: var(--color-text-primary);
+
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after {
+
+        transform: scaleX(1);
+
+        transform-origin: left;
+
+    }
+
+    /* ======================================
+       NAVIGATION ACTIONS
+       ====================================== */
+
+    .navigation-actions {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        flex-shrink: 0;
+
+    }
+
+    .contact-button {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        min-height: 44px;
+
+        padding: 10px 18px;
+
+        border: 1px solid var(--color-outline);
+
+        border-radius: var(--radius-md);
+
+        color: var(--color-text-primary);
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        white-space: nowrap;
+
+        transition:
+            background-color var(--transition-normal),
+            color var(--transition-normal),
+            transform var(--transition-normal);
+
+    }
+
+    .contact-button:hover {
+
+        background: var(--color-accent);
+
+        color: var(--color-accent-contrast);
+
+    }
+
+    .contact-button:active {
+
+        transform: scale(0.96);
+
+    }
+
+    /* ======================================
+       MOBILE MENU BUTTON
+       ====================================== */
+
+    .menu-toggle {
+
+        display: none;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 5px;
+
+        width: 44px;
+
+        height: 44px;
+
+        padding: 0;
+
+        background: transparent;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        cursor: pointer;
+
+    }
+
+    .menu-toggle span {
+
+        width: 19px;
+
+        height: 1.5px;
+
+        background: var(--color-text-primary);
+
+        transition:
+            transform var(--transition-normal),
+            opacity var(--transition-normal);
+
+    }
+
+    .menu-toggle[aria-expanded="true"]
+        span:nth-child(1) {
+
+        transform:
+            translateY(6.5px) rotate(45deg);
+
+    }
+
+    .menu-toggle[aria-expanded="true"]
+        span:nth-child(2) {
+
+        opacity: 0;
+
+    }
+
+    .menu-toggle[aria-expanded="true"]
+        span:nth-child(3) {
+
+        transform:
+            translateY(-6.5px) rotate(-45deg);
+
+    }
+
+    /* ======================================
+       MOBILE NAVIGATION
+       ====================================== */
+
+    .mobile-navigation {
+
+        display: none;
+
+        padding: 16px;
+
+        margin-top: 8px;
+
+        max-height: calc(100dvh - 120px);
+
+        overflow-y: auto;
+
+        overscroll-behavior: contain;
+
+        background: var(--glass-navigation);
+
+        border: 1px solid var(--glass-border);
+
+        border-radius: var(--radius-lg);
+
+        backdrop-filter: blur(var(--glass-blur));
+
+        -webkit-backdrop-filter:
+            blur(var(--glass-blur));
+
+        box-shadow: var(--shadow-lg);
+
+    }
+
+    .mobile-navigation[hidden] {
+
+        display: none !important;
+
+    }
+
+    .mobile-link {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 12px;
+
+        min-height: 44px;
+
+        padding: 13px 8px;
+
+        border-bottom:
+            1px solid var(--color-border);
+
+        font-size: 15px;
+
+        font-weight: 500;
+
+        transition:
+            color var(--transition-normal),
+            background-color var(--transition-normal);
+
+    }
+
+    .mobile-link span {
+
+        color: var(--color-text-muted);
+
+    }
+
+    .mobile-link:hover {
+
+        color: var(--color-text-primary);
+
+        background:
+            var(--color-surface-secondary);
+
+    }
+
+    .mobile-contact {
+
+        width: 100%;
+
+        margin-top: 16px;
+
+    }
+
+    /* ======================================
+       TABLET AND MOBILE RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 1100px) {
+
+        .desktop-navigation,
+        .desktop-contact {
+
+            display: none;
+
+        }
+
+        .menu-toggle {
+
+            display: flex;
+
+        }
+
+        .mobile-navigation:not([hidden]) {
+
+            display: block;
+
+            animation:
+                fade-down
+                var(--duration-normal)
+                var(--ease-smooth)
+                both;
+
+        }
+
+    }
+
+    /* ======================================
+       SMALL MOBILE SCREENS
+       ====================================== */
+
+    @media (max-width: 480px) {
+
+        .navigation-wrapper {
+
+            width: calc(100% - 24px);
+
+            top: 12px;
+
+        }
+
+        .navbar {
+
+            padding: 10px 12px;
+
+            gap: 10px;
+
+        }
+
+        .brand-name {
+
+            font-size: 11px;
+
+        }
+
+    }
+
+    @media (max-width: 340px) {
+
+        .brand-name {
+
+            display: none;
+
+        }
+
+        .navigation-actions {
+
+            gap: 6px;
+
+        }
+
+    }
+
+    /* ======================================
+       REDUCED MOTION ACCESSIBILITY
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .navbar,
+        .mobile-navigation:not([hidden]) {
+
+            animation: none !important;
+
+        }
+
+        .navbar,
+        .brand-logo,
+        .nav-link,
+        .nav-link::after,
+        .contact-button,
+        .menu-toggle span,
+        .mobile-link {
+
+            transition: none !important;
+
+        }
+
+        .brand:hover .brand-logo,
+        .contact-button:active {
+
+            transform: none;
+
+        }
+
+    }
+
+    :global(html[data-animations="false"])
+        .navbar,
+
+    :global(html[data-animations="false"])
+        .mobile-navigation {
+
+        animation: none !important;
+
+    }
+
+    :global(html[data-animations="false"])
+        .brand-logo,
+
+    :global(html[data-animations="false"])
+        .nav-link,
+
+    :global(html[data-animations="false"])
+        .nav-link::after,
+
+    :global(html[data-animations="false"])
+        .contact-button,
+
+    :global(html[data-animations="false"])
+        .menu-toggle span,
+
+    :global(html[data-animations="false"])
+        .mobile-link {
+
+        transition: none !important;
+
+    }
+
+</style>

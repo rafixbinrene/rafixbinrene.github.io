@@ -1,0 +1,62 @@
+{
+    "identity": {
+        "fullName": "Rafix Bin Rene",
+        "firstName": "Rafix",
+        "displayName": "Rafix Bin Rene",
+        "initials": "RBR",
+        "brandName": "RAFIX"
+    },
+    "professional": {
+        "title": "Aspiring Cybersecurity Analyst",
+        "subtitle": "Information Technology Student",
+        "tagline": "Understand. Build. Secure.",
+        "description": "An Information Technology student with a background in software development and a growing interest in cybersecurity. I approach technology with curiosity, discipline, and a commitment to continuous learning.",
+        "careerFocus": [
+            "Cybersecurity",
+            "Security Operations",
+            "Software Development",
+            "Secure Systems"
+        ]
+    },
+    "portrait": {
+        "enabled": true,
+        "src": "/images/profile/portrait.png",
+        "alt": "Professional portrait of Rafix Bin Rene",
+        "position": "center bottom"
+    },
+    "availability": {
+        "available": true,
+        "label": "Open to internship opportunities",
+        "type": "Internship",
+        "preferredStartDate": "2027-01-18",
+        "requiredHours": 480
+    },
+    "education": {
+        "degree": "Bachelor of Science in Information Technology",
+        "shortDegree": "BS Information Technology",
+        "institution": "STI College Pasay–EDSA",
+        "status": "Fourth-year student",
+        "expectedGraduation": "August 2027"
+    },
+    "location": {
+        "city": "Metro Manila",
+        "country": "Philippines"
+    },
+    "contact": {
+        "email": "",
+        "github": "https://github.com/rafixbinrene",
+        "linkedin": "",
+        "website": "https://rafixbinrene.github.io"
+    },
+    "resume": {
+        "enabled": false,
+        "src": "/documents/resume.pdf",
+        "label": "Download Resume"
+    },
+    "preferences": {
+        "defaultTheme": "dark",
+        "enableAnimations": true,
+        "enableParallax": true,
+        "enableMovingTypography": true
+    }
+}

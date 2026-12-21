@@ -1,0 +1,511 @@
+
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Cinematic Animation System
+   ========================================== */
+
+/* ==========================================
+   KEYFRAMES
+   ========================================== */
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fade-down {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes portrait-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(45px) scale(1.03);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Seamless horizontal typography movement */
+
+@keyframes marquee-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes status-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px
+            color-mix(
+                in srgb,
+                var(--color-success) 15%,
+                transparent
+            );
+    }
+}
+
+@keyframes scroll-indicator {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(6px);
+    }
+}
+
+@keyframes text-reveal {
+    from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(12px);
+    }
+
+    to {
+        clip-path: inset(0 0 0 0);
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   REUSABLE ENTRANCE ANIMATIONS
+   ========================================== */
+
+.animate-fade {
+    animation:
+        fade-in
+        var(--duration-slow)
+        var(--ease-smooth)
+        both;
+}
+
+.animate-up {
+    animation:
+        fade-up
+        var(--duration-cinematic)
+        var(--ease-cinematic)
+        both;
+}
+
+.animate-down {
+    animation:
+        fade-down
+        var(--duration-slow)
+        var(--ease-smooth)
+        both;
+}
+
+.animate-scale {
+    animation:
+        scale-in
+        var(--duration-slow)
+        var(--ease-cinematic)
+        both;
+}
+
+.animate-portrait {
+    animation:
+        portrait-reveal
+        1.2s
+        var(--ease-cinematic)
+        both;
+}
+
+.animate-text {
+    animation:
+        text-reveal
+        var(--duration-cinematic)
+        var(--ease-cinematic)
+        both;
+}
+
+/* ==========================================
+   ANIMATION DELAYS
+   ========================================== */
+
+.delay-100 {
+    animation-delay: 100ms;
+}
+
+.delay-200 {
+    animation-delay: 200ms;
+}
+
+.delay-300 {
+    animation-delay: 300ms;
+}
+
+.delay-400 {
+    animation-delay: 400ms;
+}
+
+.delay-500 {
+    animation-delay: 500ms;
+}
+
+.delay-600 {
+    animation-delay: 600ms;
+}
+
+/* ==========================================
+   CINEMATIC MOVING BACKGROUND TYPOGRAPHY
+   ========================================== */
+
+.marquee {
+    position: relative;
+
+    width: 100%;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+.marquee-track {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+
+    width: max-content;
+    max-width: none;
+
+    will-change: transform;
+
+    animation-name: marquee-scroll;
+
+    animation-duration:
+        var(--marquee-duration, 22s);
+
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: normal;
+    animation-fill-mode: both;
+    animation-play-state: running;
+}
+
+.marquee-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+
+    width: max-content;
+    min-width: max-content;
+}
+
+.marquee-text {
+    display: inline-block;
+
+    flex-shrink: 0;
+
+    padding-inline: 0.15em;
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-marquee);
+    font-weight: 700;
+
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+
+    color: transparent;
+
+    -webkit-text-stroke-width: 1px;
+
+    -webkit-text-stroke-color:
+        var(--color-outline);
+
+    transition:
+        -webkit-text-stroke-color
+        var(--theme-duration, 1000ms)
+        var(--theme-easing, ease-in-out);
+
+    user-select: none;
+}
+
+/* Pause and Resume Controls */
+
+.marquee.is-paused .marquee-track {
+    animation-play-state: paused;
+}
+
+/* ==========================================
+   SCROLL REVEAL
+   Powered by IntersectionObserver
+   ========================================== */
+
+html.reveal-enabled [data-reveal] {
+    opacity: 0;
+
+    transform: translateY(32px);
+
+    transition:
+        opacity 800ms var(--ease-cinematic),
+        transform 800ms var(--ease-cinematic);
+}
+
+html.reveal-enabled [data-reveal="left"] {
+    transform: translateX(-32px);
+}
+
+html.reveal-enabled [data-reveal="right"] {
+    transform: translateX(32px);
+}
+
+html.reveal-enabled [data-reveal="scale"] {
+    transform: scale(0.96);
+}
+
+html.reveal-enabled [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* ==========================================
+   MICRO-INTERACTIONS
+   ========================================== */
+
+.hover-lift {
+    transition:
+        transform var(--transition-normal),
+        box-shadow var(--transition-normal);
+}
+
+.hover-scale {
+    transition:
+        transform var(--transition-normal);
+}
+
+@media (hover: hover) {
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.025);
+    }
+
+}
+
+.press-feedback {
+    transition:
+        transform var(--transition-fast);
+}
+
+.press-feedback:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================
+   ANIMATED LINK UNDERLINE
+   ========================================== */
+
+.animated-link {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+}
+
+.animated-link::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    bottom: -4px;
+
+    width: 100%;
+    height: 1px;
+
+    background: currentColor;
+
+    transform: scaleX(0);
+    transform-origin: right;
+
+    transition:
+        transform var(--transition-normal);
+}
+
+.animated-link:hover::after,
+.animated-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* ==========================================
+   STATUS AND SCROLL INDICATORS
+   ========================================== */
+
+.animate-status {
+    animation:
+        status-pulse
+        2.5s
+        ease-in-out
+        3;
+}
+
+.animate-scroll {
+    animation:
+        scroll-indicator
+        1.8s
+        ease-in-out
+        3;
+}
+
+/* ==========================================
+   CINEMATIC THEME TRANSITION UTILITIES
+   ========================================== */
+
+.theme-transition,
+.theme-transition::before,
+.theme-transition::after {
+
+    transition:
+        background-color
+            var(--theme-duration, 1000ms)
+            var(--theme-easing, ease-in-out),
+
+        color
+            var(--theme-duration, 1000ms)
+            var(--theme-easing, ease-in-out),
+
+        border-color
+            var(--theme-duration, 1000ms)
+            var(--theme-easing, ease-in-out),
+
+        box-shadow
+            var(--theme-duration, 1000ms)
+            var(--theme-easing, ease-in-out),
+
+        outline-color
+            var(--theme-duration, 1000ms)
+            var(--theme-easing, ease-in-out),
+
+        fill
+            var(--theme-duration, 1000ms)
+            var(--theme-easing, ease-in-out),
+
+        stroke
+            var(--theme-duration, 1000ms)
+            var(--theme-easing, ease-in-out);
+
+}
+
+/* ==========================================
+   ANIMATION PREFERENCES
+   ========================================== */
+
+html[data-animations="false"] *,
+html[data-animations="false"] *::before,
+html[data-animations="false"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+html[data-animations="false"] {
+    scroll-behavior: auto !important;
+}
+
+html[data-animations="false"] [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .animate-fade,
+    .animate-up,
+    .animate-down,
+    .animate-scale,
+    .animate-portrait,
+    .animate-text,
+    .animate-status,
+    .animate-scroll,
+    .marquee-track {
+        animation: none !important;
+    }
+
+    .marquee-track {
+        transform: none;
+        will-change: auto;
+    }
+
+    .marquee-text,
+    .theme-transition,
+    .theme-transition::before,
+    .theme-transition::after {
+        transition: none !important;
+    }
+
+    html.reveal-enabled [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .hover-lift:hover,
+    .hover-scale:hover,
+    .press-feedback:active {
+        transform: none;
+    }
+
+}

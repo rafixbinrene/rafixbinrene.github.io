@@ -1,0 +1,297 @@
+
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Cinematic Graphite Glass Design System
+   ========================================== */
+
+:root {
+    color-scheme: light;
+
+    /* ======================================
+       BRAND COLORS
+       ====================================== */
+
+    --color-obsidian: #111318;
+    --color-graphite: #191c22;
+    --color-carbon: #242830;
+    --color-steel: #414852;
+    --color-silver: #a4aab3;
+    --color-frost: #f2f2f2;
+
+    /* ======================================
+       LIGHT THEME
+       ====================================== */
+
+    --color-background: #dedfe1;
+    --color-surface: #f8f8f8;
+    --color-surface-secondary: #e8e9eb;
+
+    --color-text-primary: #202226;
+    --color-text-secondary: #555c66;
+    --color-text-muted: #686f78;
+
+    --color-accent: #202226;
+    --color-accent-contrast: #ffffff;
+
+    --color-border: rgba(32, 34, 38, 0.15);
+    --color-outline: rgba(32, 34, 38, 0.65);
+
+    --color-success: #39765a;
+    --color-warning: #956a27;
+    --color-danger: #ac4040;
+
+    /* ======================================
+       GLASSMORPHISM
+       ====================================== */
+
+    --glass-background: rgba(255, 255, 255, 0.65);
+    --glass-background-hover: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-blur: 24px;
+
+    --glass-navigation: rgba(248, 248, 248, 0.85);
+
+    /* ======================================
+       TYPOGRAPHY
+       ====================================== */
+
+    --font-heading:
+        "Space Grotesk", "Segoe UI", sans-serif;
+
+    --font-body:
+        "Inter", "Segoe UI", Arial, sans-serif;
+
+    --font-mono:
+        "JetBrains Mono", Consolas, monospace;
+
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 2rem;
+    --font-size-4xl: 3rem;
+
+    --font-size-display:
+        clamp(3rem, 10vw, 9rem);
+
+    --font-size-marquee:
+        clamp(6rem, 19vw, 20rem);
+
+    --letter-spacing-tight: -0.05em;
+    --letter-spacing-normal: 0;
+    --letter-spacing-wide: 0.12em;
+    --letter-spacing-wider: 0.2em;
+
+    /* ======================================
+       SPACING
+       ====================================== */
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+    --space-9: 80px;
+    --space-10: 120px;
+
+    /* ======================================
+       BORDER RADIUS
+       ====================================== */
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 999px;
+
+    /* ======================================
+       SHADOWS
+       ====================================== */
+
+    --shadow-sm:
+        0 4px 12px rgba(0, 0, 0, 0.05);
+
+    --shadow-md:
+        0 12px 40px rgba(0, 0, 0, 0.08);
+
+    --shadow-lg:
+        0 24px 80px rgba(0, 0, 0, 0.15);
+
+    /* ======================================
+       ANIMATION EASING
+       ====================================== */
+
+    --ease-standard:
+        cubic-bezier(0.4, 0, 0.2, 1);
+
+    --ease-smooth:
+        cubic-bezier(0.22, 1, 0.36, 1);
+
+    --ease-cinematic:
+        cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* ======================================
+       ANIMATION DURATIONS
+       ====================================== */
+
+    --duration-fast: 150ms;
+    --duration-normal: 300ms;
+    --duration-slow: 600ms;
+    --duration-cinematic: 1000ms;
+
+    /* ======================================
+       STANDARD TRANSITIONS
+       ====================================== */
+
+    --transition-fast:
+        var(--duration-fast) var(--ease-standard);
+
+    --transition-normal:
+        var(--duration-normal) var(--ease-smooth);
+
+    --transition-slow:
+        var(--duration-slow) var(--ease-cinematic);
+
+    /* ======================================
+       CONTINUOUS BACKGROUND TYPOGRAPHY
+       ====================================== */
+
+    --marquee-duration: 22s;
+
+    /* ======================================
+       CINEMATIC THEME SWITCHING
+       ====================================== */
+
+    --theme-duration: 1000ms;
+
+    --theme-easing:
+        cubic-bezier(0.4, 0, 0.2, 1);
+
+    --transition-theme:
+        var(--theme-duration) var(--theme-easing);
+
+    /* Theme Toggle Icon Animation */
+
+    --theme-icon-duration: 500ms;
+
+    --theme-icon-easing:
+        var(--ease-cinematic);
+
+    /* ======================================
+       LAYOUT
+       ====================================== */
+
+    --container-width: 1440px;
+    --content-width: 1200px;
+    --container-padding: clamp(20px, 5vw, 64px);
+
+    --navigation-height: 64px;
+    --navigation-offset: 20px;
+
+    --section-spacing: clamp(80px, 10vw, 160px);
+
+    /* ======================================
+       LAYER MANAGEMENT
+       ====================================== */
+
+    --z-background: 0;
+    --z-content: 10;
+    --z-portrait: 20;
+    --z-navigation: 100;
+    --z-overlay: 200;
+    --z-modal: 300;
+}
+
+/* ==========================================
+   DARK THEME
+   ========================================== */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Background and Surfaces */
+
+    --color-background: #111318;
+    --color-surface: #191c22;
+    --color-surface-secondary: #242830;
+
+    /* Typography */
+
+    --color-text-primary: #f2f2f2;
+    --color-text-secondary: #a4aab3;
+    --color-text-muted: #8b929d;
+
+    /* Accent Colors */
+
+    --color-accent: #f2f2f2;
+    --color-accent-contrast: #111318;
+
+    /* Borders and Outlined Typography */
+
+    --color-border: rgba(255, 255, 255, 0.12);
+    --color-outline: rgba(242, 242, 242, 0.65);
+
+    /* Status Colors */
+
+    --color-success: #91b5a1;
+    --color-warning: #e0b96f;
+    --color-danger: #e49a9a;
+
+    /* Glassmorphism */
+
+    --glass-background: rgba(25, 28, 34, 0.65);
+    --glass-background-hover: rgba(36, 40, 48, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.08);
+
+    --glass-navigation: rgba(25, 28, 34, 0.85);
+
+    /* Shadows */
+
+    --shadow-sm:
+        0 4px 12px rgba(0, 0, 0, 0.15);
+
+    --shadow-md:
+        0 12px 40px rgba(0, 0, 0, 0.25);
+
+    --shadow-lg:
+        0 24px 80px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================
+   MANUALLY DISABLED ANIMATIONS
+   ========================================== */
+
+:root[data-animations="false"] {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+    --duration-cinematic: 0ms;
+
+    --marquee-duration: 0s;
+    --theme-duration: 0ms;
+    --theme-icon-duration: 0ms;
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    :root {
+        --duration-fast: 0ms;
+        --duration-normal: 0ms;
+        --duration-slow: 0ms;
+        --duration-cinematic: 0ms;
+
+        --marquee-duration: 0s;
+        --theme-duration: 0ms;
+        --theme-icon-duration: 0ms;
+    }
+
+}

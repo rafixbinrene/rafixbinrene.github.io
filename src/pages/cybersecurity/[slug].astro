@@ -1,0 +1,3787 @@
+
+---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Dynamic Cybersecurity Documentation
+   ========================================== */
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Navbar from "../../components/navigation/Navbar.astro";
+
+import SOCInvestigation from "../../components/interactive/SOCInvestigation.astro";
+
+import type { ComponentProps } from "astro/types";
+
+import cybersecurityData from "../../data/cybersecurity.json";
+import profile from "../../data/profile.json";
+
+/* ==========================================
+   DATA TYPES
+   ========================================== */
+
+interface Reference {
+    title: string;
+    url: string;
+    publisher?: string;
+}
+
+interface Evidence {
+    id?: string;
+    title: string;
+    description?: string;
+    type?: string;
+    src?: string;
+    alt?: string;
+}
+
+interface Finding {
+    title: string;
+    description: string;
+    severity?: string;
+    recommendation?: string;
+}
+
+interface Technique {
+    id: string;
+    name: string;
+    description?: string;
+    url?: string;
+}
+
+interface Procedure {
+    title: string;
+    description: string;
+    command?: string;
+    result?: string;
+}
+
+type Investigation =
+    ComponentProps<typeof SOCInvestigation>["investigation"];
+
+interface Activity {
+
+    investigation?: Investigation;
+    id: string;
+    slug: string;
+    title: string;
+    subtitle: string;
+    type: string;
+    category: string;
+    description: string;
+    status: string;
+    difficulty: string;
+    featured: boolean;
+    published: boolean;
+    order: number;
+
+    dates: {
+        started: string | null;
+        completed: string | null;
+        updated: string | null;
+    };
+
+    environment: {
+        type: string;
+        operatingSystems: string[];
+        platform: string;
+        authorization: string;
+    };
+
+    tools: string[];
+    competencies: string[];
+    objectives: string[];
+
+    mitreAttack: Technique[];
+
+    methodology: (string | Procedure)[];
+
+    findings: (string | Finding)[];
+
+    outcomes: string[];
+    lessonsLearned: string[];
+    limitations: string[];
+
+    references: Reference[];
+    evidence: Evidence[];
+
+    media: {
+        cover: string;
+        thumbnail: string;
+        gallery: string[];
+    };
+
+    links: {
+        repository: string;
+        report: string;
+        external: string;
+    };
+
+    caseStudy: {
+        enabled: boolean;
+        executiveSummary: string;
+        background: string;
+        scope: string;
+        procedure: (string | Procedure)[];
+        analysis: string;
+        recommendations: string[];
+        conclusion: string;
+    };
+}
+
+/* ==========================================
+   STATIC ROUTE GENERATION
+   ========================================== */
+
+export function getStaticPaths() {
+
+    if (!cybersecurityData.section.enabled) {
+        return [];
+    }
+
+    return cybersecurityData.activities
+        .filter((activity) => {
+
+            const category =
+                cybersecurityData.categories.find(
+                    (item) =>
+                        item.id === activity.category
+                );
+
+            if (
+                activity.published !== true ||
+                activity.caseStudy.enabled !== true ||
+                category?.enabled === false
+            ) {
+                return false;
+            }
+
+            if (activity.status === "completed") {
+                return true;
+            }
+
+            if (activity.status === "in-progress") {
+
+                return cybersecurityData.section
+                    .showInProgressActivities;
+
+            }
+
+            if (activity.status === "planned") {
+
+                return cybersecurityData.section
+                    .showPlannedActivities;
+
+            }
+
+            return false;
+
+        })
+        .map((activity) => ({
+
+            params: {
+                slug: activity.slug
+            },
+
+            props: {
+                activity
+            }
+
+        }));
+
+}
+
+interface Props {
+    activity: Activity;
+}
+
+const { activity } = Astro.props;
+
+const study = activity.caseStudy;
+
+/* ==========================================
+   ACTIVITY METADATA
+   ========================================== */
+
+const category =
+    cybersecurityData.categories.find(
+        (item) => item.id === activity.category
+    );
+
+const activityType =
+    cybersecurityData.activityTypes.find(
+        (item) => item.id === activity.type
+    );
+
+const status =
+    cybersecurityData.statuses.find(
+        (item) => item.id === activity.status
+    );
+
+const difficulty =
+    cybersecurityData.difficultyLevels.find(
+        (item) => item.id === activity.difficulty
+    );
+
+const categoryName =
+    category?.name ?? "Cybersecurity";
+
+const typeName =
+    activityType?.name ?? "Security Activity";
+
+const statusLabel =
+    status?.label ?? activity.status;
+
+const difficultyLabel =
+    difficulty?.label ?? "Not specified";
+
+const isInvestigation =
+    activity.type === "investigation";
+
+const investigation =
+    isInvestigation
+        ? activity.investigation
+        : undefined;
+
+const hasInvestigation = Boolean(
+    investigation && (
+        investigation.caseId ||
+        investigation.alertSource ||
+        investigation.alertName ||
+        investigation.severity ||
+        investigation.classification ||
+        investigation.disposition ||
+        investigation.escalationDecision ||
+        investigation.affectedAssets.length ||
+        investigation.indicatorsOfCompromise.length ||
+        investigation.timeline.length ||
+        investigation.recommendedActions.length
+    )
+);
+
+const isCompleted =
+    activity.status === "completed";
+
+const formatNumber = (number: number) =>
+    String(number).padStart(2, "0");
+
+/* ==========================================
+   DATE FORMATTING
+   ========================================== */
+
+function formatDate(value: string | null) {
+
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    return new Intl.DateTimeFormat("en", {
+
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+
+    }).format(date);
+
+}
+
+const completionDate =
+    formatDate(activity.dates.completed);
+
+const updatedDate =
+    formatDate(activity.dates.updated);
+
+/* ==========================================
+   SAFE LINK HANDLING
+   ========================================== */
+
+function safeLink(value: string = "") {
+
+    const url = value.trim();
+
+    if (!url) return "";
+
+    if (
+        url.startsWith("/") &&
+        !url.startsWith("//") &&
+        !url.includes("\\") &&
+        !/[\u0000-\u001F\u007F]/.test(url)
+    ) {
+        return url;
+    }
+
+    try {
+
+        const parsed = new URL(url);
+
+        if (
+            parsed.protocol === "https:" &&
+            !parsed.username &&
+            !parsed.password
+        ) {
+            return parsed.href;
+        }
+
+    } catch {
+
+        return "";
+
+    }
+
+    return "";
+
+}
+
+const coverURL =
+    safeLink(activity.media.cover);
+
+const repositoryURL =
+    safeLink(activity.links.repository);
+
+const reportURL =
+    safeLink(activity.links.report);
+
+const externalURL =
+    safeLink(activity.links.external);
+
+/* ==========================================
+   OPTIONAL SECTION CONFIGURATION
+   ========================================== */
+
+const procedures =
+    study.procedure.length > 0
+        ? study.procedure
+        : activity.methodology;
+
+const sections = [
+
+    {
+        id: "overview",
+        label: "Overview",
+        visible: true
+    },
+
+    {
+        id: "scope",
+        label: "Scope",
+        visible: true
+    },
+
+    {
+        id: "environment",
+        label: "Environment",
+        visible: true
+    },
+
+    {
+        id: "objectives",
+        label: "Objectives",
+        visible: activity.objectives.length > 0
+    },
+
+    {
+        id: "methodology",
+        label: "Methodology",
+        visible: procedures.length > 0
+    },
+
+    {
+        id: "findings",
+        label: "Findings",
+        visible:
+            activity.findings.length > 0 ||
+            Boolean(study.analysis)
+    },
+
+    {
+        id: "investigation",
+        label: "Investigation",
+        visible: hasInvestigation
+    },
+
+    {
+        id: "evidence",
+        label: "Evidence",
+        visible: activity.evidence.length > 0
+    },
+
+    {
+        id: "mitre",
+        label: "MITRE ATT&CK",
+        visible: activity.mitreAttack.length > 0
+    },
+
+    {
+        id: "recommendations",
+        label: "Recommendations",
+        visible: study.recommendations.length > 0
+    },
+
+    {
+        id: "outcomes",
+        label: "Outcomes",
+        visible: activity.outcomes.length > 0
+    },
+
+    {
+        id: "lessons",
+        label: "Lessons",
+        visible:
+            activity.lessonsLearned.length > 0 ||
+            activity.limitations.length > 0
+    },
+
+    {
+        id: "conclusion",
+        label: "Conclusion",
+        visible: Boolean(study.conclusion)
+    },
+
+    {
+        id: "references",
+        label: "References",
+        visible: activity.references.length > 0
+    }
+
+].filter((section) => section.visible);
+
+const sectionNumber = (id: string) =>
+    formatNumber(
+        sections.findIndex(
+            (section) => section.id === id
+        ) + 1
+    );
+
+const details = [
+
+    {
+        label: "Activity Type",
+        value: typeName
+    },
+
+    {
+        label: "Category",
+        value: categoryName
+    },
+
+    {
+        label: "Difficulty",
+        value: difficultyLabel
+    },
+
+    {
+        label: "Environment",
+        value: activity.environment.type
+    },
+
+    {
+        label: "Evidence Items",
+        value: formatNumber(activity.evidence.length)
+    },
+
+    {
+        label: "Completion Date",
+        value: completionDate || "Not yet completed"
+    }
+
+];
+
+const returnURL =
+    `/#${cybersecurityData.section.id}`;
+
+---
+
+<BaseLayout
+    title={activity.title}
+    description={activity.description}
+    image={coverURL || undefined}
+>
+
+    <Navbar slot="header" />
+
+    <article class="security-documentation">
+
+        <!-- ==================================
+             DOCUMENTATION HERO
+             ================================== -->
+
+        <header class="documentation-hero content-container">
+
+            <a
+                href={returnURL}
+                class="back-link animate-fade"
+            >
+
+                <span aria-hidden="true">←</span>
+
+                Back to cybersecurity
+
+            </a>
+
+            <div class="hero-heading animate-up">
+
+                <div class="activity-eyebrow">
+
+                    <span>{typeName}</span>
+
+                    <span aria-hidden="true">/</span>
+
+                    <span>
+                        {formatNumber(activity.order)}
+                    </span>
+
+                    <span
+                        class:list={[
+                            "activity-status",
+                            activity.status
+                        ]}
+                    >
+
+                        <span
+                            class="status-dot"
+                            aria-hidden="true"
+                        ></span>
+
+                        {statusLabel}
+
+                    </span>
+
+                </div>
+
+                <h1>
+
+                    {activity.title}<span>.</span>
+
+                </h1>
+
+                <p class="activity-subtitle">
+
+                    {activity.subtitle}
+
+                </p>
+
+                <p class="activity-introduction">
+
+                    {activity.description}
+
+                </p>
+
+            </div>
+
+            <div class="details-grid">
+
+                {details.map((detail, index) => (
+
+                    <div
+                        class="detail-card glass"
+                        data-reveal
+                        data-reveal-delay={index * 50}
+                    >
+
+                        <span class="detail-label">
+
+                            {detail.label}
+
+                        </span>
+
+                        <strong>
+
+                            {detail.value}
+
+                        </strong>
+
+                    </div>
+
+                ))}
+
+            </div>
+
+            {coverURL && (
+
+                <figure
+                    class="documentation-cover glass"
+                    data-reveal
+                >
+
+                    <img
+                        src={coverURL}
+                        alt={`${activity.title} documentation cover`}
+                        loading="eager"
+                        decoding="async"
+                    />
+
+                </figure>
+
+            )}
+
+            {!isCompleted && (
+
+                <div
+                    class="notice-panel glass"
+                    data-reveal
+                >
+
+                    <span class="notice-icon">!</span>
+
+                    <div>
+
+                        <strong>
+                            Work in development
+                        </strong>
+
+                        <p>
+
+                            This activity is not yet
+                            completed. Its documentation
+                            may be updated as additional
+                            evidence becomes available.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            )}
+
+        </header>
+
+        <!-- ==================================
+             DOCUMENTATION NAVIGATION
+             ================================== -->
+
+        <nav
+            class="documentation-navigation content-container"
+            aria-label="Documentation sections"
+        >
+
+            <div class="navigation-inner glass">
+
+                {sections.map((section) => (
+
+                    <a href={`#${section.id}`}>
+
+                        {section.label}
+
+                    </a>
+
+                ))}
+
+            </div>
+
+        </nav>
+
+        <!-- ==================================
+             OVERVIEW
+             ================================== -->
+
+        <section
+            id="overview"
+            class="documentation-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+
+                    {sectionNumber("overview")}
+                    / Activity Overview
+
+                </span>
+
+                <h2 class="section-title">
+
+                    {isInvestigation
+                        ? "Understanding the case."
+                        : "Understanding the activity."}
+
+                </h2>
+
+                <p class="documentation-description">
+
+                    {study.executiveSummary ||
+                        activity.description}
+
+                </p>
+
+            </div>
+
+            {study.background && (
+
+                <div
+                    class="information-panel glass"
+                    data-reveal
+                >
+
+                    <span class="detail-label">
+
+                        Background
+
+                    </span>
+
+                    <p>{study.background}</p>
+
+                </div>
+
+            )}
+
+            {activity.competencies.length > 0 && (
+
+                <div
+                    class="competencies-panel"
+                    data-reveal
+                >
+
+                    <h3>
+
+                        {isCompleted
+                            ? "Competencies practiced"
+                            : "Learning focus"}
+
+                    </h3>
+
+                    <div class="tag-list">
+
+                        {activity.competencies.map(
+                            (competency) => (
+
+                                <span class="technology-tag">
+
+                                    {competency}
+
+                                </span>
+
+                            )
+                        )}
+
+                    </div>
+
+                </div>
+
+            )}
+
+        </section>
+
+        <!-- ==================================
+             SCOPE AND AUTHORIZATION
+             ================================== -->
+
+        <section
+            id="scope"
+            class="documentation-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+
+                    {sectionNumber("scope")}
+                    / Scope and Authorization
+
+                </span>
+
+                <h2 class="section-title">
+
+                    Defining the boundaries.
+
+                </h2>
+
+            </div>
+
+            <div class="information-grid">
+
+                <article
+                    class="information-panel glass"
+                    data-reveal
+                >
+
+                    <div class="panel-icon">
+
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+
+                            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+
+                            <path d="m9 12 2 2 4-4"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h3>Authorization</h3>
+
+                    <p>
+
+                        {activity.environment.authorization ||
+                            "Authorization details not documented."}
+
+                    </p>
+
+                </article>
+
+                <article
+                    class="information-panel glass"
+                    data-reveal
+                >
+
+                    <div class="panel-icon">
+
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            aria-hidden="true"
+                        >
+
+                            <circle cx="12" cy="12" r="9"/>
+
+                            <circle cx="12" cy="12" r="5"/>
+
+                            <circle cx="12" cy="12" r="1"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h3>Activity scope</h3>
+
+                    <p>
+
+                        {study.scope ||
+                            "Detailed scope has not yet been documented."}
+
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             LAB ENVIRONMENT
+             ================================== -->
+
+        <section
+            id="environment"
+            class="documentation-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+
+                    {sectionNumber("environment")}
+                    / Technical Environment
+
+                </span>
+
+                <h2 class="section-title">
+
+                    The working environment.
+
+                </h2>
+
+            </div>
+
+            <div
+                class="environment-panel glass"
+                data-reveal
+            >
+
+                <div class="environment-header">
+
+                    <div class="environment-icon">
+
+                        <svg
+                            width="32"
+                            height="32"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                        >
+
+                            <rect
+                                x="3"
+                                y="3"
+                                width="18"
+                                height="8"
+                                rx="2"
+                            />
+
+                            <rect
+                                x="3"
+                                y="13"
+                                width="18"
+                                height="8"
+                                rx="2"
+                            />
+
+                            <path d="M7 7h.01M7 17h.01"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <span class="detail-label">
+
+                            Environment
+
+                        </span>
+
+                        <h3>
+
+                            {activity.environment.type}
+
+                        </h3>
+
+                        <p>
+
+                            {activity.environment.platform}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="environment-grid">
+
+                    <div class="environment-group">
+
+                        <span class="detail-label">
+
+                            Operating systems
+
+                        </span>
+
+                        <div class="environment-list">
+
+                            {activity.environment.operatingSystems.map(
+                                (system) => (
+
+                                    <div class="environment-item">
+
+                                        <span class="item-dot"></span>
+
+                                        {system}
+
+                                    </div>
+
+                                )
+                            )}
+
+                        </div>
+
+                    </div>
+
+                    <div class="environment-group">
+
+                        <span class="detail-label">
+
+                            Tools and technologies
+
+                        </span>
+
+                        <div class="environment-list">
+
+                            {activity.tools.map((tool) => (
+
+                                <div class="environment-item">
+
+                                    <span class="item-dot"></span>
+
+                                    {tool}
+
+                                </div>
+
+                            ))}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             LEARNING OBJECTIVES
+             ================================== -->
+
+        {activity.objectives.length > 0 && (
+
+            <section
+                id="objectives"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("objectives")}
+                        / Learning Objectives
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        What this activity explores.
+
+                    </h2>
+
+                </div>
+
+                <div class="numbered-list">
+
+                    {activity.objectives.map(
+                        (objective, index) => (
+
+                            <div
+                                class="numbered-item"
+                                data-reveal
+                            >
+
+                                <span class="item-number">
+
+                                    {formatNumber(index + 1)}
+
+                                </span>
+
+                                <p>{objective}</p>
+
+                            </div>
+
+                        )
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             METHODOLOGY
+             ================================== -->
+
+        {procedures.length > 0 && (
+
+            <section
+                id="methodology"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("methodology")}
+                        / Technical Methodology
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        The investigative process.
+
+                    </h2>
+
+                    <p class="documentation-description">
+
+                        Documented procedures used
+                        during the activity.
+
+                    </p>
+
+                </div>
+
+                <div class="procedure-list">
+
+                    {procedures.map((step, index) => (
+
+                        <article
+                            class="procedure-card glass"
+                            data-reveal
+                        >
+
+                            <div class="procedure-header">
+
+                                <span class="step-number">
+
+                                    STEP {formatNumber(index + 1)}
+
+                                </span>
+
+                                <h3>
+
+                                    {typeof step === "string"
+                                        ? `Procedure ${index + 1}`
+                                        : step.title}
+
+                                </h3>
+
+                            </div>
+
+                            <p>
+
+                                {typeof step === "string"
+                                    ? step
+                                    : step.description}
+
+                            </p>
+
+                            {typeof step !== "string" &&
+                                step.command && (
+
+                                    <div class="command-panel">
+
+                                        <div class="command-header">
+
+                                            <span>
+
+                                                COMMAND / QUERY
+
+                                            </span>
+
+                                            <button
+                                                type="button"
+                                                class="copy-button"
+                                                data-copy-command
+                                                aria-label="Copy command"
+                                            >
+
+                                                Copy
+
+                                            </button>
+
+                                        </div>
+
+                                        <pre><code>{step.command}</code></pre>
+
+                                    </div>
+
+                                )}
+
+                            {typeof step !== "string" &&
+                                step.result && (
+
+                                    <div class="procedure-result">
+
+                                        <span class="detail-label">
+
+                                            Observed result
+
+                                        </span>
+
+                                        <p>{step.result}</p>
+
+                                    </div>
+
+                                )}
+
+                        </article>
+
+                    ))}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             FINDINGS AND ANALYSIS
+             ================================== -->
+
+        {(activity.findings.length > 0 ||
+            study.analysis) && (
+
+            <section
+                id="findings"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("findings")}
+                        / Findings and Analysis
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        What the evidence reveals.
+
+                    </h2>
+
+                </div>
+
+                <div class="findings-grid">
+
+                    {activity.findings.map(
+                        (finding, index) => (
+
+                            <article
+                                class="finding-card glass"
+                                data-reveal
+                            >
+
+                                <div class="finding-header">
+
+                                    <span class="detail-label">
+
+                                        FINDING /
+                                        {formatNumber(index + 1)}
+
+                                    </span>
+
+                                    {typeof finding !== "string" &&
+                                        finding.severity && (
+
+                                            <span
+                                                class:list={[
+                                                    "severity-label",
+                                                    finding.severity
+                                                        .toLowerCase()
+                                                ]}
+                                            >
+
+                                                {finding.severity}
+
+                                            </span>
+
+                                        )}
+
+                                </div>
+
+                                <h3>
+
+                                    {typeof finding === "string"
+                                        ? `Observation ${index + 1}`
+                                        : finding.title}
+
+                                </h3>
+
+                                <p>
+
+                                    {typeof finding === "string"
+                                        ? finding
+                                        : finding.description}
+
+                                </p>
+
+                                {typeof finding !== "string" &&
+                                    finding.recommendation && (
+
+                                        <div class="finding-recommendation">
+
+                                            <span class="detail-label">
+
+                                                Recommended action
+
+                                            </span>
+
+                                            <p>
+
+                                                {finding.recommendation}
+
+                                            </p>
+
+                                        </div>
+
+                                    )}
+
+                            </article>
+
+                        )
+                    )}
+
+                </div>
+
+                {study.analysis && (
+
+                    <div
+                        class="information-panel analysis-panel glass"
+                        data-reveal
+                    >
+
+                        <h3>Technical analysis</h3>
+
+                        <p>{study.analysis}</p>
+
+                    </div>
+
+                )}
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             SOC INVESTIGATION REPORT
+             ================================== -->
+
+        {hasInvestigation && investigation && (
+
+            <section
+                id="investigation"
+                class="documentation-section content-container"
+            >
+
+                <div
+                    class="investigation-heading"
+                    data-reveal
+                >
+
+                    <span class="section-label">
+
+                        {sectionNumber("investigation")}
+                        / SOC Investigation
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        From alert to assessment.
+
+                    </h2>
+
+                </div>
+
+                <SOCInvestigation
+                    investigation={investigation}
+                    activityTitle={activity.title}
+                    activityStatus={activity.status}
+                />
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             SUPPORTING EVIDENCE
+             ================================== -->
+
+        {activity.evidence.length > 0 && (
+
+            <section
+                id="evidence"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("evidence")}
+                        / Supporting Evidence
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        Evidence over assumptions.
+
+                    </h2>
+
+                    <p class="documentation-description">
+
+                        Supporting documentation
+                        associated with this activity.
+
+                    </p>
+
+                </div>
+
+                <div class="evidence-grid">
+
+                    {activity.evidence.map(
+                        (evidence, index) => {
+
+                            const source =
+                                safeLink(evidence.src);
+
+                            const isImage =
+                                evidence.type === "image";
+
+                            return (
+
+                                <article
+                                    class="evidence-card glass"
+                                    data-reveal
+                                >
+
+                                    {isImage && source && (
+
+                                        <a
+                                            href={source}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="evidence-image"
+                                            aria-label={`Open ${evidence.title} in a new tab`}
+                                        >
+
+                                            <img
+                                                src={source}
+                                                alt={
+                                                    evidence.alt ||
+                                                    evidence.title
+                                                }
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+
+                                        </a>
+
+                                    )}
+
+                                    <div class="evidence-content">
+
+                                        <span class="detail-label">
+
+                                            EVIDENCE /
+                                            {formatNumber(index + 1)}
+
+                                        </span>
+
+                                        <h3>{evidence.title}</h3>
+
+                                        {evidence.description && (
+
+                                            <p>
+
+                                                {evidence.description}
+
+                                            </p>
+
+                                        )}
+
+                                        {source && (
+
+                                            <a
+                                                href={source}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="text-link"
+                                            >
+
+                                                View evidence ↗
+
+                                            </a>
+
+                                        )}
+
+                                    </div>
+
+                                </article>
+
+                            );
+
+                        }
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             MITRE ATT&CK MAPPING
+             ================================== -->
+
+        {activity.mitreAttack.length > 0 && (
+
+            <section
+                id="mitre"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("mitre")}
+                        / MITRE ATT&CK Mapping
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        Understanding adversary behavior.
+
+                    </h2>
+
+                    <p class="documentation-description">
+
+                        Relevant ATT&CK techniques
+                        documented during this activity.
+                        A technique mapping alone does not
+                        establish that an attack occurred.
+
+                    </p>
+
+                </div>
+
+                <div class="mitre-grid">
+
+                    {activity.mitreAttack.map((technique) => (
+
+                        <article
+                            class="mitre-card glass"
+                            data-reveal
+                        >
+
+                            <span class="technique-id">
+
+                                {technique.id}
+
+                            </span>
+
+                            <h3>{technique.name}</h3>
+
+                            {technique.description && (
+
+                                <p>{technique.description}</p>
+
+                            )}
+
+                            {safeLink(technique.url) && (
+
+                                <a
+                                    href={safeLink(technique.url)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-link"
+                                >
+
+                                    Technique reference ↗
+
+                                </a>
+
+                            )}
+
+                        </article>
+
+                    ))}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             RECOMMENDATIONS
+             ================================== -->
+
+        {study.recommendations.length > 0 && (
+
+            <section
+                id="recommendations"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("recommendations")}
+                        / Recommendations
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        Improving defensive posture.
+
+                    </h2>
+
+                </div>
+
+                <div class="numbered-list">
+
+                    {study.recommendations.map(
+                        (recommendation, index) => (
+
+                            <div
+                                class="numbered-item"
+                                data-reveal
+                            >
+
+                                <span class="item-number">
+
+                                    {formatNumber(index + 1)}
+
+                                </span>
+
+                                <p>{recommendation}</p>
+
+                            </div>
+
+                        )
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             OUTCOMES
+             ================================== -->
+
+        {activity.outcomes.length > 0 && (
+
+            <section
+                id="outcomes"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("outcomes")}
+                        / Activity Outcomes
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        {isCompleted
+                            ? "What was accomplished."
+                            : "Progress so far."}
+
+                    </h2>
+
+                </div>
+
+                <div class="numbered-list">
+
+                    {activity.outcomes.map(
+                        (outcome, index) => (
+
+                            <div
+                                class="numbered-item"
+                                data-reveal
+                            >
+
+                                <span class="item-number">
+
+                                    {formatNumber(index + 1)}
+
+                                </span>
+
+                                <p>{outcome}</p>
+
+                            </div>
+
+                        )
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             LESSONS AND LIMITATIONS
+             ================================== -->
+
+        {(activity.lessonsLearned.length > 0 ||
+            activity.limitations.length > 0) && (
+
+            <section
+                id="lessons"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("lessons")}
+                        / Lessons and Limitations
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        Learning through reflection.
+
+                    </h2>
+
+                </div>
+
+                <div class="information-grid">
+
+                    {activity.lessonsLearned.length > 0 && (
+
+                        <article
+                            class="information-panel glass"
+                            data-reveal
+                        >
+
+                            <h3>Lessons learned</h3>
+
+                            <ul class="reflection-list">
+
+                                {activity.lessonsLearned.map(
+                                    (lesson) => (
+
+                                        <li>{lesson}</li>
+
+                                    )
+                                )}
+
+                            </ul>
+
+                        </article>
+
+                    )}
+
+                    {activity.limitations.length > 0 && (
+
+                        <article
+                            class="information-panel glass"
+                            data-reveal
+                        >
+
+                            <h3>Limitations</h3>
+
+                            <ul class="reflection-list">
+
+                                {activity.limitations.map(
+                                    (limitation) => (
+
+                                        <li>{limitation}</li>
+
+                                    )
+                                )}
+
+                            </ul>
+
+                        </article>
+
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             CONCLUSION
+             ================================== -->
+
+        {study.conclusion && (
+
+            <section
+                id="conclusion"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("conclusion")}
+                        / Conclusion
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        Bringing it together.
+
+                    </h2>
+
+                </div>
+
+                <div
+                    class="information-panel glass"
+                    data-reveal
+                >
+
+                    <p>{study.conclusion}</p>
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             REFERENCES
+             ================================== -->
+
+        {activity.references.length > 0 && (
+
+            <section
+                id="references"
+                class="documentation-section content-container"
+            >
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        {sectionNumber("references")}
+                        / References
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        Sources and further reading.
+
+                    </h2>
+
+                </div>
+
+                <div class="reference-list">
+
+                    {activity.references.map(
+                        (reference, index) => (
+
+                            <div
+                                class="reference-item glass"
+                                data-reveal
+                            >
+
+                                <span class="item-number">
+
+                                    {formatNumber(index + 1)}
+
+                                </span>
+
+                                <div>
+
+                                    <strong>
+
+                                        {reference.title}
+
+                                    </strong>
+
+                                    {reference.publisher && (
+
+                                        <p>
+
+                                            {reference.publisher}
+
+                                        </p>
+
+                                    )}
+
+                                    {safeLink(reference.url) && (
+
+                                        <a
+                                            href={safeLink(reference.url)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="text-link"
+                                        >
+
+                                            Visit source ↗
+
+                                        </a>
+
+                                    )}
+
+                                </div>
+
+                            </div>
+
+                        )
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             RELATED DOCUMENTATION
+             ================================== -->
+
+        {(repositoryURL || reportURL || externalURL) && (
+
+            <section class="documentation-section content-container">
+
+                <div data-reveal>
+
+                    <span class="section-label">
+
+                        Additional Resources
+
+                    </span>
+
+                    <h2 class="section-title">
+
+                        Explore the documentation.
+
+                    </h2>
+
+                </div>
+
+                <div
+                    class="resource-actions"
+                    data-reveal
+                >
+
+                    {repositoryURL && (
+
+                        <a
+                            href={repositoryURL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline"
+                        >
+
+                            View repository ↗
+
+                        </a>
+
+                    )}
+
+                    {reportURL && (
+
+                        <a
+                            href={reportURL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-primary"
+                        >
+
+                            View report ↗
+
+                        </a>
+
+                    )}
+
+                    {externalURL && (
+
+                        <a
+                            href={externalURL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline"
+                        >
+
+                            Additional resource ↗
+
+                        </a>
+
+                    )}
+
+                </div>
+
+            </section>
+
+        )}
+
+        <!-- ==================================
+             DOCUMENTATION CLOSING
+             ================================== -->
+
+        <section class="documentation-ending content-container">
+
+            <div
+                class="ending-panel glass"
+                data-reveal
+            >
+
+                <span class="section-label">
+
+                    Continuous Learning
+
+                </span>
+
+                <h2>
+
+                    Every investigation teaches
+                    something new.
+
+                </h2>
+
+                <p>
+
+                    Developing practical cybersecurity
+                    skills through responsible practice,
+                    documentation, and reflection.
+
+                </p>
+
+                {updatedDate && (
+
+                    <span class="updated-date">
+
+                        Last updated: {updatedDate}
+
+                    </span>
+
+                )}
+
+                <a
+                    href={returnURL}
+                    class="btn btn-primary"
+                >
+
+                    ← Back to Cybersecurity
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </article>
+
+    <!-- ======================================
+         FOOTER
+         ====================================== -->
+
+    <footer
+        slot="footer"
+        class="documentation-footer content-container"
+    >
+
+        <p>
+
+            © {new Date().getFullYear()}
+            {profile.identity.fullName}
+
+        </p>
+
+        <a href="/">
+
+            Return to homepage ↗
+
+        </a>
+
+    </footer>
+
+</BaseLayout>
+
+<script>
+
+    /* ======================================
+       COMMAND COPY FUNCTIONALITY
+       ====================================== */
+
+    function initializeCommandCopy() {
+
+        const buttons =
+            document.querySelectorAll<HTMLButtonElement>(
+                "[data-copy-command]"
+            );
+
+        buttons.forEach((button) => {
+
+            if (
+                button.dataset.initialized === "true"
+            ) {
+                return;
+            }
+
+            button.dataset.initialized = "true";
+
+            let resetTimer: number | undefined;
+
+            button.addEventListener(
+                "click",
+                async () => {
+
+                    const panel =
+                        button.closest(".command-panel");
+
+                    const command =
+                        panel?.querySelector("code")
+                            ?.textContent ?? "";
+
+                    if (!command) return;
+
+                    try {
+
+                        await navigator.clipboard.writeText(
+                            command
+                        );
+
+                        button.textContent = "Copied";
+
+                        button.setAttribute(
+                            "aria-label",
+                            "Command copied"
+                        );
+
+                    } catch {
+
+                        button.textContent = "Copy failed";
+
+                        button.setAttribute(
+                            "aria-label",
+                            "Copy failed. Select the command manually."
+                        );
+
+                    }
+
+                    window.clearTimeout(resetTimer);
+
+                    resetTimer = window.setTimeout(
+                        () => {
+
+                            button.textContent = "Copy";
+
+                            button.setAttribute(
+                                "aria-label",
+                                "Copy command"
+                            );
+
+                        },
+                        1800
+                    );
+
+                }
+            );
+
+        });
+
+    }
+
+    initializeCommandCopy();
+
+    document.addEventListener(
+        "astro:page-load",
+        initializeCommandCopy
+    );
+
+</script>
+
+<style>
+
+    /* ======================================
+       SOC INVESTIGATION INTEGRATION
+       ====================================== */
+
+    .investigation-heading {
+
+        margin-bottom: 28px;
+
+    }
+
+    /* ======================================
+       DOCUMENTATION FOUNDATION
+       ====================================== */
+
+    .security-documentation {
+
+        --security-accent: #779c8b;
+
+        padding-top: 120px;
+
+    }
+
+    .documentation-hero {
+
+        padding-bottom: 36px;
+
+    }
+
+    .back-link {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin-bottom: 36px;
+
+        font-family: var(--font-mono);
+
+        font-size: 11px;
+
+        color: var(--color-text-muted);
+
+        transition:
+            color var(--transition-normal);
+
+    }
+
+    .back-link:hover {
+
+        color: var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       DOCUMENTATION HERO
+       ====================================== */
+
+    .activity-eyebrow {
+
+        display: flex;
+
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+        margin-bottom: 20px;
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.1em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .hero-heading h1 {
+
+        max-width: 1000px;
+
+        font-size:
+            clamp(2.6rem, 7vw, 5.8rem);
+
+        line-height: 1.08;
+
+        letter-spacing: -0.06em;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .hero-heading h1 span {
+
+        color: var(--color-text-muted);
+
+    }
+
+    .activity-subtitle {
+
+        margin-top: 16px;
+
+        font-size:
+            clamp(1rem, 2vw, 1.3rem);
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .activity-introduction {
+
+        max-width: 850px;
+
+        margin-top: 20px;
+
+        font-size: 15px;
+
+        line-height: 1.9;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       STATUS
+       ====================================== */
+
+    .activity-status {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        padding: 6px 9px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-sm);
+
+        font-size: 9px;
+
+    }
+
+    .status-dot {
+
+        width: 6px;
+
+        height: 6px;
+
+        border-radius: 50%;
+
+        background: currentColor;
+
+    }
+
+    .activity-status.completed {
+
+        color: var(--color-success);
+
+    }
+
+    .activity-status.in-progress {
+
+        color: var(--color-warning);
+
+    }
+
+    /* ======================================
+       METADATA
+       ====================================== */
+
+    .details-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 12px;
+
+        margin-block: 36px;
+
+    }
+
+    .detail-card {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 9px;
+
+        min-width: 0;
+
+        padding: 20px;
+
+        border-radius: var(--radius-md);
+
+    }
+
+    .detail-label {
+
+        display: block;
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        line-height: 1.5;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.08em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .detail-card strong {
+
+        font-size: 13px;
+
+        line-height: 1.6;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    /* ======================================
+       COVER
+       ====================================== */
+
+    .documentation-cover {
+
+        margin: 0;
+
+        padding: 16px;
+
+        border-radius: var(--radius-xl);
+
+        overflow: hidden;
+
+    }
+
+    .documentation-cover img {
+
+        display: block;
+
+        width: 100%;
+
+        max-height: 650px;
+
+        object-fit: contain;
+
+        border-radius: var(--radius-md);
+
+    }
+
+    /* ======================================
+       NOTICE PANEL
+       ====================================== */
+
+    .notice-panel {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 15px;
+
+        margin-top: 24px;
+
+        padding: 20px;
+
+        border-radius: var(--radius-md);
+
+    }
+
+    .notice-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        flex-shrink: 0;
+
+        width: 30px;
+
+        height: 30px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: 50%;
+
+        color: var(--color-warning);
+
+    }
+
+    .notice-panel strong {
+
+        font-size: 13px;
+
+    }
+
+    .notice-panel p {
+
+        margin-top: 6px;
+
+        font-size: 12px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       SECTION NAVIGATION
+       ====================================== */
+
+    .documentation-navigation {
+
+        padding-bottom: 28px;
+
+    }
+
+    .navigation-inner {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 14px;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .navigation-inner a {
+
+        padding: 10px 12px;
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        color: var(--color-text-secondary);
+
+        border-radius: var(--radius-sm);
+
+        transition:
+            background-color var(--transition-normal),
+            color var(--transition-normal);
+
+    }
+
+    .navigation-inner a:hover {
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       CONTENT SECTIONS
+       ====================================== */
+
+    .documentation-section {
+
+        padding-block:
+            clamp(48px, 7vw, 96px);
+
+        border-top:
+            1px solid var(--color-border);
+
+        scroll-margin-top: 90px;
+
+    }
+
+    .documentation-section .section-title {
+
+        font-size:
+            clamp(1.9rem, 4vw, 3.4rem);
+
+        max-width: 850px;
+
+    }
+
+    .documentation-description {
+
+        max-width: 850px;
+
+        margin-top: 16px;
+
+        font-size: 14px;
+
+        line-height: 1.9;
+
+        color: var(--color-text-secondary);
+
+        white-space: pre-line;
+
+    }
+
+    /* ======================================
+       INFORMATION PANELS
+       ====================================== */
+
+    .information-grid,
+    .findings-grid,
+    .evidence-grid,
+    .mitre-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 16px;
+
+        margin-top: 28px;
+
+    }
+
+    .information-panel {
+
+        min-width: 0;
+
+        padding: clamp(20px, 3vw, 30px);
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .documentation-section > .information-panel {
+
+        margin-top: 28px;
+
+    }
+
+    .information-panel h3 {
+
+        margin-bottom: 12px;
+
+        font-size: 1.2rem;
+
+    }
+
+    .information-panel p {
+
+        font-size: 13px;
+
+        line-height: 1.9;
+
+        white-space: pre-line;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .information-panel > .detail-label {
+
+        margin-bottom: 12px;
+
+    }
+
+    .panel-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        width: 46px;
+
+        height: 46px;
+
+        margin-bottom: 20px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-success);
+
+    }
+
+    /* ======================================
+       COMPETENCIES
+       ====================================== */
+
+    .competencies-panel {
+
+        margin-top: 32px;
+
+    }
+
+    .competencies-panel h3 {
+
+        font-size: 1.1rem;
+
+    }
+
+    .tag-list {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        margin-top: 16px;
+
+    }
+
+    .technology-tag {
+
+        padding: 8px 12px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        background: var(--color-surface-secondary);
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       TECHNICAL ENVIRONMENT
+       ====================================== */
+
+    .environment-panel {
+
+        margin-top: 28px;
+
+        padding: clamp(20px, 4vw, 36px);
+
+        border-radius: var(--radius-xl);
+
+    }
+
+    .environment-header {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 18px;
+
+        padding-bottom: 26px;
+
+        border-bottom:
+            1px solid var(--color-border);
+
+    }
+
+    .environment-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        flex-shrink: 0;
+
+        width: 64px;
+
+        height: 64px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-lg);
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-success);
+
+    }
+
+    .environment-header h3 {
+
+        margin-top: 6px;
+
+        font-size: 1.2rem;
+
+    }
+
+    .environment-header p {
+
+        margin-top: 6px;
+
+        font-size: 12px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .environment-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 20px;
+
+        padding-top: 24px;
+
+    }
+
+    .environment-group {
+
+        padding: 20px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface);
+
+    }
+
+    .environment-list {
+
+        display: grid;
+
+        gap: 10px;
+
+        margin-top: 16px;
+
+    }
+
+    .environment-item {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        font-size: 13px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .item-dot {
+
+        flex-shrink: 0;
+
+        width: 6px;
+
+        height: 6px;
+
+        border-radius: 50%;
+
+        background: var(--color-success);
+
+    }
+
+    /* ======================================
+       NUMBERED LISTS
+       ====================================== */
+
+    .numbered-list {
+
+        margin-top: 24px;
+
+    }
+
+    .numbered-item {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 18px;
+
+        padding-block: 18px;
+
+        border-bottom:
+            1px solid var(--color-border);
+
+    }
+
+    .item-number {
+
+        flex-shrink: 0;
+
+        min-width: 28px;
+
+        padding-top: 2px;
+
+        font-family: var(--font-mono);
+
+        font-size: 11px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .numbered-item p {
+
+        font-size: 14px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+        white-space: pre-line;
+
+    }
+
+    /* ======================================
+       TECHNICAL PROCEDURES
+       ====================================== */
+
+    .procedure-list {
+
+        display: grid;
+
+        gap: 16px;
+
+        margin-top: 28px;
+
+    }
+
+    .procedure-card {
+
+        min-width: 0;
+
+        padding: clamp(20px, 4vw, 30px);
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .procedure-header {
+
+        display: flex;
+
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 14px;
+
+        margin-bottom: 16px;
+
+    }
+
+    .step-number {
+
+        padding: 7px 10px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        color: var(--color-success);
+
+    }
+
+    .procedure-header h3 {
+
+        font-size: 1.2rem;
+
+    }
+
+    .procedure-card > p {
+
+        font-size: 13px;
+
+        line-height: 1.9;
+
+        color: var(--color-text-secondary);
+
+        white-space: pre-line;
+
+    }
+
+    /* ======================================
+       COMMAND DISPLAY
+       ====================================== */
+
+    .command-panel {
+
+        margin-top: 22px;
+
+        overflow: hidden;
+
+        border: 1px solid #373d47;
+
+        border-radius: var(--radius-md);
+
+        background: #111318;
+
+        color: #dce3e9;
+
+    }
+
+    .command-header {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 12px;
+
+        padding: 10px 14px;
+
+        background: #1c2027;
+
+        border-bottom: 1px solid #373d47;
+
+    }
+
+    .command-header > span {
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        letter-spacing: 0.1em;
+
+        color: #a4aab3;
+
+    }
+
+    .copy-button {
+
+        padding: 7px 12px;
+
+        border: 1px solid #414852;
+
+        border-radius: 6px;
+
+        background: #242830;
+
+        color: #f2f2f2;
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        cursor: pointer;
+
+    }
+
+    .copy-button:hover {
+
+        background: #343b45;
+
+    }
+
+    .command-panel pre {
+
+        max-width: 100%;
+
+        margin: 0;
+
+        padding: 20px;
+
+        overflow-x: auto;
+
+        tab-size: 4;
+
+    }
+
+    .command-panel code {
+
+        font-family: var(--font-mono);
+
+        font-size: 12px;
+
+        line-height: 1.9;
+
+        white-space: pre;
+
+    }
+
+    .procedure-result {
+
+        margin-top: 20px;
+
+        padding: 16px;
+
+        border-left:
+            2px solid var(--security-accent);
+
+        background: var(--color-surface);
+
+        border-radius: var(--radius-sm);
+
+    }
+
+    .procedure-result p {
+
+        margin-top: 10px;
+
+        font-size: 12px;
+
+        line-height: 1.8;
+
+        white-space: pre-line;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       FINDINGS
+       ====================================== */
+
+    .finding-card {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 14px;
+
+        min-width: 0;
+
+        padding: 24px;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .finding-header {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+    }
+
+    .severity-label {
+
+        padding: 6px 8px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        text-transform: uppercase;
+
+    }
+
+    .severity-label.critical,
+    .severity-label.high {
+
+        color: var(--color-text-primary);
+
+        border-left: 3px solid #c96e73;
+
+    }
+
+    .severity-label.medium {
+
+        color: var(--color-warning);
+
+    }
+
+    .severity-label.low,
+    .severity-label.informational {
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .finding-card h3 {
+
+        font-size: 1.2rem;
+
+    }
+
+    .finding-card p {
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+        white-space: pre-line;
+
+    }
+
+    .finding-recommendation {
+
+        padding-top: 14px;
+
+        border-top:
+            1px solid var(--color-border);
+
+    }
+
+    .finding-recommendation p {
+
+        margin-top: 8px;
+
+    }
+
+    .analysis-panel {
+
+        margin-top: 24px;
+
+    }
+
+    /* ======================================
+       EVIDENCE
+       ====================================== */
+
+    .evidence-card {
+
+        min-width: 0;
+
+        overflow: hidden;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .evidence-image {
+
+        display: block;
+
+        padding: 12px;
+
+        aspect-ratio: 16 / 10;
+
+        background: var(--color-surface);
+
+        border-bottom:
+            1px solid var(--color-border);
+
+        overflow: hidden;
+
+    }
+
+    .evidence-image img {
+
+        display: block;
+
+        width: 100%;
+
+        height: 100%;
+
+        object-fit: contain;
+
+        border-radius: var(--radius-sm);
+
+        transition: transform 400ms ease;
+
+    }
+
+    @media (hover: hover) {
+
+        .evidence-image:hover img {
+
+            transform: scale(1.025);
+
+        }
+
+    }
+
+    .evidence-content {
+
+        display: grid;
+
+        gap: 12px;
+
+        padding: 22px;
+
+    }
+
+    .evidence-content h3 {
+
+        font-size: 1.1rem;
+
+    }
+
+    .evidence-content p {
+
+        font-size: 12px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       MITRE ATT&CK
+       ====================================== */
+
+    .mitre-card {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 14px;
+
+        padding: 24px;
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .technique-id {
+
+        align-self: flex-start;
+
+        padding: 7px 11px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        font-family: var(--font-mono);
+
+        font-size: 12px;
+
+        color: var(--color-success);
+
+    }
+
+    .mitre-card h3 {
+
+        font-size: 1.2rem;
+
+    }
+
+    .mitre-card p {
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       REFLECTIONS
+       ====================================== */
+
+    .reflection-list {
+
+        display: grid;
+
+        gap: 14px;
+
+        padding-left: 18px;
+
+        margin-top: 18px;
+
+        list-style-type: disc;
+
+    }
+
+    .reflection-list li {
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       REFERENCES
+       ====================================== */
+
+    .reference-list {
+
+        display: grid;
+
+        gap: 10px;
+
+        margin-top: 28px;
+
+    }
+
+    .reference-item {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 16px;
+
+        padding: 20px;
+
+        border-radius: var(--radius-md);
+
+    }
+
+    .reference-item strong {
+
+        font-size: 14px;
+
+        line-height: 1.6;
+
+    }
+
+    .reference-item p {
+
+        margin-top: 6px;
+
+        font-size: 12px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .text-link {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        margin-top: 8px;
+
+        font-size: 12px;
+
+        color: var(--color-text-secondary);
+
+        text-decoration: underline;
+
+        text-underline-offset: 4px;
+
+    }
+
+    .text-link:hover {
+
+        color: var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       RESOURCE ACTIONS
+       ====================================== */
+
+    .resource-actions {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+        margin-top: 24px;
+
+    }
+
+    /* ======================================
+       DOCUMENTATION ENDING
+       ====================================== */
+
+    .documentation-ending {
+
+        padding-block: 48px 96px;
+
+    }
+
+    .ending-panel {
+
+        padding: clamp(28px, 6vw, 64px);
+
+        border-radius: var(--radius-xl);
+
+        text-align: center;
+
+    }
+
+    .ending-panel h2 {
+
+        max-width: 700px;
+
+        margin-inline: auto;
+
+        font-size:
+            clamp(1.8rem, 4vw, 3rem);
+
+        line-height: 1.2;
+
+    }
+
+    .ending-panel p {
+
+        max-width: 600px;
+
+        margin: 18px auto 0;
+
+        font-size: 14px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .updated-date {
+
+        display: block;
+
+        margin-top: 20px;
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .ending-panel .btn {
+
+        margin-top: 28px;
+
+    }
+
+    /* ======================================
+       FOOTER
+       ====================================== */
+
+    .documentation-footer {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 16px;
+
+        padding-block: 32px;
+
+        border-top:
+            1px solid var(--color-border);
+
+        font-size: 11px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       TABLET RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 900px) {
+
+        .details-grid {
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+        }
+
+    }
+
+    /* ======================================
+       MOBILE RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 600px) {
+
+        .security-documentation {
+
+            padding-top: 100px;
+
+        }
+
+        .hero-heading h1 {
+
+            font-size: 2.5rem;
+
+        }
+
+        .back-link {
+
+            margin-bottom: 24px;
+
+        }
+
+        .details-grid {
+
+            gap: 8px;
+
+        }
+
+        .detail-card {
+
+            padding: 14px;
+
+        }
+
+        .detail-card strong {
+
+            font-size: 12px;
+
+        }
+
+        .information-grid,
+        .findings-grid,
+        .evidence-grid,
+        .mitre-grid,
+        .environment-grid {
+
+            grid-template-columns: 1fr;
+
+        }
+
+        .navigation-inner {
+
+            flex-wrap: nowrap;
+
+            justify-content: flex-start;
+
+            overflow-x: auto;
+
+        }
+
+        .navigation-inner a {
+
+            flex-shrink: 0;
+
+        }
+
+        .documentation-section {
+
+            scroll-margin-top: 85px;
+
+        }
+
+        .documentation-description {
+
+            font-size: 13px;
+
+        }
+
+        .environment-header {
+
+            gap: 14px;
+
+        }
+
+        .environment-icon {
+
+            width: 50px;
+
+            height: 50px;
+
+        }
+
+        .procedure-header {
+
+            align-items: flex-start;
+
+            flex-direction: column;
+
+        }
+
+        .command-panel pre {
+
+            padding: 14px;
+
+        }
+
+        .command-panel code {
+
+            font-size: 11px;
+
+        }
+
+        .finding-card,
+        .mitre-card,
+        .evidence-content {
+
+            padding: 20px;
+
+        }
+
+        .documentation-footer {
+
+            align-items: flex-start;
+
+            flex-direction: column;
+
+        }
+
+    }
+
+    @media (max-width: 340px) {
+
+        .details-grid {
+
+            grid-template-columns: 1fr;
+
+        }
+
+    }
+
+    /* ======================================
+       REDUCED MOTION
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .back-link,
+        .navigation-inner a,
+        .evidence-image img {
+
+            transition: none !important;
+
+        }
+
+        .evidence-image:hover img {
+
+            transform: none;
+
+        }
+
+    }
+
+    :global(html[data-animations="false"])
+        .back-link,
+
+    :global(html[data-animations="false"])
+        .navigation-inner a,
+
+    :global(html[data-animations="false"])
+        .evidence-image img {
+
+        transition: none !important;
+
+        transform: none !important;
+
+    }
+
+</style>

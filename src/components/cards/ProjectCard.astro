@@ -1,0 +1,1035 @@
+---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Compact Cinematic Project Card
+   ========================================== */
+
+import projectData from "../../data/projects.json";
+
+type Project = (typeof projectData.projects)[number];
+
+interface Props {
+    project: Project;
+    index?: number;
+}
+
+const {
+    project,
+    index = 0
+} = Astro.props;
+
+/* ==========================================
+   PROJECT STATUS CONFIGURATION
+   ========================================== */
+
+const statusMap: Record<string, {
+    label: string;
+    className: string;
+}> = {
+    completed: {
+        label: "Completed",
+        className: "status-completed"
+    },
+    "in-progress": {
+        label: "In development",
+        className: "status-progress"
+    },
+    planned: {
+        label: "Planned",
+        className: "status-planned"
+    },
+    archived: {
+        label: "Archived",
+        className: "status-archived"
+    }
+};
+
+const status = statusMap[project.status] ?? {
+    label: project.status,
+    className: "status-planned"
+};
+
+/* ==========================================
+   DISPLAY CONFIGURATION
+   ========================================== */
+
+const projectNumber =
+    String(index + 1).padStart(2, "0");
+
+const visibleTechnologies =
+    project.technologies.slice(0, 3);
+
+const remainingTechnologies =
+    Math.max(project.technologies.length - 3, 0);
+
+const projectURL =
+    project.published && project.caseStudy?.enabled
+        ? (project.links.caseStudy || `/projects/${project.slug}/`)
+        : "";
+
+const coverImage =
+    project.media.cover || project.media.thumbnail;
+
+const hasImage = Boolean(coverImage);
+---
+
+<article
+    class="project-card"
+    data-project-card
+    data-project-id={project.id}
+    data-project-index={index}
+    style={`
+        --project-accent: ${project.theme.accent};
+        --project-background: ${project.theme.background};
+        --project-foreground: ${project.theme.foreground};
+    `}
+>
+
+    <!-- ==================================
+         PROJECT COVER
+         ================================== -->
+
+    <div class="project-cover">
+
+        <!-- Branded Fallback -->
+
+        <div
+            class="project-placeholder"
+            aria-hidden={hasImage ? "true" : undefined}
+        >
+
+            <div class="placeholder-grid"></div>
+
+            <div class="placeholder-content">
+
+                <span class="placeholder-label">
+                    PROJECT / {projectNumber}
+                </span>
+
+                <strong>
+                    {project.title}
+                </strong>
+
+                <span class="placeholder-subtitle">
+                    {project.subtitle}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- Project Cover Image -->
+
+        {hasImage && (
+
+            <img
+                src={coverImage}
+                alt={project.media.alt}
+                class="project-cover-image"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                data-project-image
+            />
+
+        )}
+
+        <!-- Cover Overlay -->
+
+        <div
+            class="cover-overlay"
+            aria-hidden="true"
+        ></div>
+
+        <!-- Project Number -->
+
+        <span class="cover-number">
+            {projectNumber}
+        </span>
+
+    </div>
+
+    <!-- ==================================
+         COMPACT PROJECT INFORMATION
+         ================================== -->
+
+    <div class="project-information">
+
+        <!-- Metadata -->
+
+        <div class="project-meta">
+
+            <span class="project-type">
+                {project.type}
+            </span>
+
+            <span class="project-year">
+                {project.year}
+            </span>
+
+        </div>
+
+        <!-- Project Title -->
+
+        <div class="project-heading">
+
+            <h3 class="project-title">
+                {project.title}
+            </h3>
+
+            <p class="project-subtitle">
+                {project.subtitle}
+            </p>
+
+        </div>
+
+        <!-- Development Status -->
+
+        <div class="project-status">
+
+            <span
+                class:list={[
+                    "status-dot",
+                    status.className
+                ]}
+                aria-hidden="true"
+            ></span>
+
+            <span>
+                {status.label}
+            </span>
+
+        </div>
+
+        <!-- Technology Stack -->
+
+        <div
+            class="technology-list"
+            aria-label="Project technologies"
+        >
+
+            {visibleTechnologies.map((technology) => (
+
+                <span class="technology-tag">
+
+                    {technology}
+
+                </span>
+
+            ))}
+
+            {remainingTechnologies > 0 && (
+
+                <span
+                    class="technology-tag more-tag"
+                    title={project.technologies
+                        .slice(3)
+                        .join(", ")}
+                    aria-label={`${remainingTechnologies} additional technologies`}
+                >
+
+                    +{remainingTechnologies}
+
+                </span>
+
+            )}
+
+        </div>
+
+        <!-- ==================================
+             PROJECT FOOTER
+             ================================== -->
+
+        <div class="project-footer">
+
+            <span class="project-category">
+
+                {project.category}
+
+            </span>
+
+            {projectURL ? (
+
+                <a
+                    href={projectURL}
+                    class="project-link"
+                    aria-label={`Explore ${project.title} case study`}
+                >
+
+                    <span>
+                        Explore project
+                    </span>
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M7 17 17 7" />
+                        <path d="M7 7h10v10" />
+                    </svg>
+
+                </a>
+
+            ) : (
+
+                <span class="project-link-pending">
+
+                    Case study coming soon
+
+                </span>
+
+            )}
+
+        </div>
+
+    </div>
+
+</article>
+
+<script>
+
+    /* ======================================
+       GRACEFUL IMAGE FALLBACK
+       ====================================== */
+
+    function initializeProjectImages() {
+
+        const images =
+            document.querySelectorAll<HTMLImageElement>(
+                "[data-project-image]"
+            );
+
+        images.forEach((image) => {
+
+            if (image.dataset.initialized === "true") {
+                return;
+            }
+
+            image.dataset.initialized = "true";
+
+            function showFallback() {
+
+                image.hidden = true;
+
+                const placeholder =
+                    image.parentElement?.querySelector(
+                        ".project-placeholder"
+                    );
+
+                placeholder?.removeAttribute(
+                    "aria-hidden"
+                );
+
+            }
+
+            image.addEventListener(
+                "error",
+                showFallback
+            );
+
+            if (
+                image.complete &&
+                image.naturalWidth === 0
+            ) {
+
+                showFallback();
+
+            }
+
+        });
+
+    }
+
+    initializeProjectImages();
+
+    document.addEventListener(
+        "astro:page-load",
+        initializeProjectImages
+    );
+
+</script>
+
+<style>
+
+    /* ======================================
+       COMPACT PROJECT CARD
+       ====================================== */
+
+    .project-card {
+
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        height: 100%;
+
+        min-width: 0;
+
+        background-color:
+            var(--color-surface);
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-lg);
+
+        box-shadow:
+            var(--shadow-md);
+
+        overflow: hidden;
+
+        transition:
+
+            background-color
+                var(--transition-theme),
+
+            border-color
+                var(--transition-theme),
+
+            box-shadow
+                var(--transition-normal);
+
+    }
+
+    /* ======================================
+       PROJECT COVER IMAGE
+       ====================================== */
+
+    .project-cover {
+
+        position: relative;
+
+        width: 100%;
+
+        aspect-ratio: 16 / 9;
+
+        flex-shrink: 0;
+
+        background-color:
+            var(--project-background);
+
+        overflow: hidden;
+
+        isolation: isolate;
+
+    }
+
+    .project-cover-image {
+
+        position: absolute;
+
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        object-fit: contain;
+        object-position: center;
+
+        background-color:
+            var(--project-background);
+
+        z-index: 1;
+
+        user-select: none;
+
+        -webkit-user-drag: none;
+
+        transition:
+
+            transform
+                700ms
+                var(--ease-cinematic);
+
+    }
+
+    .project-cover-image[hidden] {
+
+        display: none;
+
+    }
+
+    /* ======================================
+       BRANDED IMAGE FALLBACK
+       ====================================== */
+
+    .project-placeholder {
+
+        position: absolute;
+
+        inset: 0;
+
+        display: flex;
+
+        justify-content: center;
+        align-items: center;
+
+        background-color:
+            var(--project-background);
+
+        color:
+            var(--project-foreground);
+
+        overflow: hidden;
+
+    }
+
+    .placeholder-grid {
+
+        position: absolute;
+
+        inset: 0;
+
+        background-image:
+
+            linear-gradient(
+                rgba(255, 255, 255, 0.05) 1px,
+                transparent 1px
+            ),
+
+            linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.05) 1px,
+                transparent 1px
+            );
+
+        background-size:
+            40px 40px;
+
+    }
+
+    .placeholder-content {
+
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+
+        gap: 6px;
+
+        padding: 20px;
+
+        text-align: center;
+
+    }
+
+    .placeholder-label {
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 9px;
+
+        letter-spacing: 0.18em;
+
+        color:
+            var(--project-accent);
+
+    }
+
+    .placeholder-content strong {
+
+        font-family:
+            var(--font-heading);
+
+        font-size:
+            clamp(1.6rem, 3vw, 2.8rem);
+
+        letter-spacing: -0.06em;
+
+        line-height: 1.1;
+
+    }
+
+    .placeholder-subtitle {
+
+        font-size: 10px;
+
+        opacity: 0.8;
+
+    }
+
+    /* ======================================
+       COVER DECORATIONS
+       ====================================== */
+
+    .cover-overlay {
+
+        position: absolute;
+
+        inset: 0;
+
+        background:
+
+            linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.18),
+                transparent 25%
+            );
+
+        z-index: 2;
+
+        pointer-events: none;
+
+    }
+
+    .cover-number {
+
+        position: absolute;
+
+        top: 10px;
+        left: 10px;
+
+        z-index: 3;
+
+        padding: 5px 9px;
+
+        border:
+
+            1px solid
+            rgba(255, 255, 255, 0.18);
+
+        border-radius:
+            var(--radius-sm);
+
+        background-color:
+
+            rgba(17, 19, 24, 0.65);
+
+        -webkit-backdrop-filter:
+            blur(12px);
+
+        backdrop-filter:
+            blur(12px);
+
+        color: #f2f2f2;
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 9px;
+
+        letter-spacing: 0.08em;
+
+    }
+
+    /* ======================================
+       COMPACT PROJECT INFORMATION
+       ====================================== */
+
+    .project-information {
+
+        display: flex;
+        flex-direction: column;
+
+        flex: 1;
+
+        gap: 10px;
+
+        padding: 18px;
+
+    }
+
+    /* ======================================
+       PROJECT METADATA
+       ====================================== */
+
+    .project-meta {
+
+        display: flex;
+
+        justify-content: space-between;
+        align-items: center;
+
+        gap: 12px;
+
+    }
+
+    .project-type,
+    .project-year {
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 9px;
+
+        letter-spacing: 0.08em;
+
+        text-transform: uppercase;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       PROJECT TITLE
+       ====================================== */
+
+    .project-title {
+
+        font-size:
+
+            clamp(
+                1.3rem,
+                2.5vw,
+                1.625rem
+            );
+
+        line-height: 1.15;
+
+        letter-spacing: -0.045em;
+
+        color:
+            var(--color-text-primary);
+
+    }
+
+    .project-subtitle {
+
+        margin-top: 4px;
+
+        font-size: 11px;
+
+        line-height: 1.5;
+
+        color:
+            var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       DEVELOPMENT STATUS
+       ====================================== */
+
+    .project-status {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        font-size: 10px;
+
+        line-height: 1.5;
+
+        color:
+            var(--color-text-secondary);
+
+    }
+
+    .status-dot {
+
+        width: 6px;
+        height: 6px;
+
+        flex-shrink: 0;
+
+        border-radius: 50%;
+
+    }
+
+    .status-completed {
+
+        background-color:
+            var(--color-success);
+
+    }
+
+    .status-progress {
+
+        background-color:
+            var(--color-warning);
+
+    }
+
+    .status-planned,
+    .status-archived {
+
+        background-color:
+            var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       TECHNOLOGY TAGS
+       ====================================== */
+
+    .technology-list {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        align-items: center;
+
+        gap: 5px;
+
+    }
+
+    .technology-tag {
+
+        padding: 4px 8px;
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-sm);
+
+        background-color:
+            var(--color-surface-secondary);
+
+        color:
+            var(--color-text-secondary);
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 9px;
+
+        line-height: 1.4;
+
+        white-space: nowrap;
+
+    }
+
+    .more-tag {
+
+        background-color:
+            transparent;
+
+    }
+
+    /* ======================================
+       COMPACT PROJECT FOOTER
+       ====================================== */
+
+    .project-footer {
+
+        display: flex;
+
+        justify-content: space-between;
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        padding-top: 10px;
+
+        margin-top: auto;
+
+        border-top:
+            1px solid var(--color-border);
+
+    }
+
+    .project-category {
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 9px;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       PROJECT CASE STUDY LINK
+       ====================================== */
+
+    .project-link {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        background-color: var(--color-accent);
+        color: var(--color-accent-contrast);
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        white-space: nowrap;
+
+    }
+
+    .project-link svg {
+
+        transition:
+
+            transform
+                var(--transition-normal);
+
+    }
+
+    .project-link-pending {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        min-height: 28px;
+
+        font-size: 9px;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       HOVER INTERACTIONS
+       ====================================== */
+
+    @media (hover: hover) {
+
+        .project-card:hover {
+
+            box-shadow:
+                var(--shadow-lg);
+
+        }
+
+        .project-card:hover
+            .project-cover-image {
+
+            transform: scale(1.015);
+
+        }
+
+        .project-link:hover svg {
+
+            transform:
+                translate(3px, -3px);
+
+        }
+
+    }
+
+    /* ======================================
+       MOBILE RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 600px) {
+
+        .project-information {
+
+            padding: 14px;
+
+            gap: 8px;
+
+        }
+
+        .project-title {
+
+            font-size: 1.3rem;
+
+        }
+
+        .project-subtitle {
+
+            font-size: 10px;
+
+        }
+
+        .project-meta {
+
+            gap: 8px;
+
+        }
+
+        .project-type,
+        .project-year {
+
+            font-size: 8px;
+
+        }
+
+        .technology-tag {
+
+            font-size: 8px;
+
+            padding: 4px 6px;
+
+        }
+
+        .project-category {
+
+            font-size: 8px;
+
+        }
+
+        .project-link {
+
+            font-size: 10px;
+
+        }
+
+        .project-link-pending {
+
+            font-size: 8px;
+
+        }
+
+        .cover-number {
+
+            top: 8px;
+            left: 8px;
+
+            font-size: 8px;
+
+        }
+
+    }
+
+    /* ======================================
+       REDUCED MOTION ACCESSIBILITY
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .project-card,
+        .project-cover-image,
+        .project-link svg {
+
+            transition: none !important;
+
+        }
+
+        .project-card:hover
+            .project-cover-image,
+
+        .project-link:hover svg {
+
+            transform: none;
+
+        }
+
+    }
+
+</style>

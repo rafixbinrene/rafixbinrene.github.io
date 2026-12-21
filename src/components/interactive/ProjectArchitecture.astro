@@ -1,0 +1,2109 @@
+
+---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Interactive System Architecture
+   ========================================== */
+
+interface ArchitectureLayer {
+    name: string;
+    technologies: string[];
+    description: string;
+}
+
+interface Architecture {
+    title: string;
+    description: string;
+    layers: ArchitectureLayer[];
+    databaseEntities: string[];
+    dataFlow: string[];
+}
+
+interface Props {
+    architecture: Architecture;
+    projectTitle: string;
+    projectStatus: string;
+}
+
+const {
+    architecture,
+    projectTitle,
+    projectStatus
+} = Astro.props;
+
+const layers = architecture.layers;
+
+const isCompleted =
+    projectStatus === "completed";
+
+const formatNumber = (number: number) =>
+    String(number).padStart(2, "0");
+
+function getLayerIcon(name: string) {
+
+    const value = name.toLowerCase();
+
+    if (value.includes("security")) {
+        return "shield";
+    }
+
+    if (value.includes("presentation")) {
+        return "monitor";
+    }
+
+    if (value.includes("application")) {
+        return "code";
+    }
+
+    if (value.includes("exchange")) {
+        return "exchange";
+    }
+
+    if (value.includes("data")) {
+        return "database";
+    }
+
+    return "services";
+}
+
+const icons: Record<string, string[]> = {
+
+    monitor: [
+        "M3 4h18v13H3z",
+        "M8 21h8",
+        "M12 17v4"
+    ],
+
+    shield: [
+        "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z",
+        "m9 12 2 2 4-4"
+    ],
+
+    code: [
+        "m8 6-6 6 6 6",
+        "m16 6 6 6-6 6",
+        "m14 4-4 16"
+    ],
+
+    database: [
+        "M4 6c0-4 16-4 16 0s-16 4-16 0",
+        "M4 6v12c0 4 16 4 16 0V6",
+        "M4 12c0 4 16 4 16 0"
+    ],
+
+    exchange: [
+        "M3 7h18",
+        "m17 3 4 4-4 4",
+        "M21 17H3",
+        "m7 13-4 4 4 4"
+    ],
+
+    services: [
+        "M4 4h6v6H4z",
+        "M14 4h6v6h-6z",
+        "M4 14h6v6H4z",
+        "M14 14h6v6h-6z"
+    ]
+
+};
+
+const firstLayer = layers[0];
+---
+
+<div
+    class="architecture-component"
+    data-project-architecture
+>
+
+    <!-- ==================================
+         ARCHITECTURE HEADER
+         ================================== -->
+
+    <div
+        class="architecture-intro"
+        data-reveal
+    >
+
+        <div>
+
+            <span class="architecture-eyebrow">
+                SYSTEM DESIGN / {projectTitle}
+            </span>
+
+            <h3>{architecture.title}</h3>
+
+            <p>{architecture.description}</p>
+
+        </div>
+
+        <span class="architecture-status">
+
+            <span
+                class:list={[
+                    "status-indicator",
+                    {
+                        "is-completed": isCompleted
+                    }
+                ]}
+            ></span>
+
+            {isCompleted
+                ? "Project architecture"
+                : "Intended architecture"}
+
+        </span>
+
+    </div>
+
+    <!-- ==================================
+         INTERACTIVE ARCHITECTURE
+         ================================== -->
+
+    {layers.length > 0 && (
+
+        <div
+            class="architecture-workspace glass"
+            data-reveal
+        >
+
+            <!-- ARCHITECTURE LAYERS -->
+
+            <div class="architecture-map">
+
+                <div class="panel-heading">
+
+                    <span>01 / ARCHITECTURAL LAYERS</span>
+
+                    <p>
+                        Select a layer to explore its role.
+                    </p>
+
+                </div>
+
+                <div
+                    class="layer-list"
+                    role="group"
+                    aria-label="Architecture layers"
+                >
+
+                    {layers.map((layer, index) => {
+
+                        const icon =
+                            getLayerIcon(layer.name);
+
+                        const isSecurity =
+                            icon === "shield";
+
+                        return (
+
+                            <button
+                                type="button"
+                                class:list={[
+                                    "layer-node",
+                                    {
+                                        "is-active": index === 0,
+                                        "is-security": isSecurity
+                                    }
+                                ]}
+                                data-layer-button
+                                data-index={index}
+                                aria-pressed={index === 0
+                                    ? "true"
+                                    : "false"}
+                            >
+
+                                <span class="layer-icon">
+
+                                    <svg
+                                        width="23"
+                                        height="23"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+
+                                        {icons[icon].map((path) => (
+
+                                            <path d={path} />
+
+                                        ))}
+
+                                    </svg>
+
+                                </span>
+
+                                <span class="layer-name">
+
+                                    <span class="layer-number">
+                                        L{formatNumber(index + 1)}
+                                    </span>
+
+                                    <strong>
+                                        {layer.name}
+                                    </strong>
+
+                                    <span class="layer-preview">
+
+                                        {layer.technologies
+                                            .slice(0, 3)
+                                            .join(" · ")}
+
+                                    </span>
+
+                                </span>
+
+                                <span
+                                    class="layer-arrow"
+                                    aria-hidden="true"
+                                >
+                                    →
+                                </span>
+
+                            </button>
+
+                        );
+
+                    })}
+
+                </div>
+
+            </div>
+
+            <!-- SELECTED LAYER DETAILS -->
+
+            <div
+                class="architecture-details"
+                data-layer-details
+                aria-live="polite"
+            >
+
+                <div class="panel-heading">
+
+                    <span>02 / LAYER INSPECTOR</span>
+
+                </div>
+
+                <div class="selected-layer-label">
+
+                    <span data-selected-number>
+                        L01
+                    </span>
+
+                    <span>SELECTED LAYER</span>
+
+                </div>
+
+                <h3 data-selected-name>
+                    {firstLayer.name}
+                </h3>
+
+                <p
+                    class="selected-description"
+                    data-selected-description
+                >
+                    {firstLayer.description}
+                </p>
+
+                <div class="selected-technologies">
+
+                    <span class="detail-label">
+                        TECHNOLOGIES AND CONTROLS
+                    </span>
+
+                    <div
+                        class="technology-list"
+                        data-selected-technologies
+                    >
+
+                        {firstLayer.technologies.map(
+                            (technology) => (
+
+                                <span class="technology-tag">
+                                    {technology}
+                                </span>
+
+                            )
+                        )}
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="security-note"
+                    data-security-note
+                    hidden={
+                        !firstLayer.name
+                            .toLowerCase()
+                            .includes("security")
+                    }
+                >
+
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"
+                        />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+
+                    <div>
+
+                        <strong>Security considerations</strong>
+
+                        <p>
+
+                            {isCompleted
+                                ? "This layer represents security-related controls described in the project case study."
+                                : "This layer represents intended security controls. Implementation and testing status may vary."}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="inspector-footer">
+
+                    <span data-selected-counter>
+                        01 / {formatNumber(layers.length)}
+                    </span>
+
+                    <span>
+                        LOGICAL ARCHITECTURE
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    )}
+
+    <!-- ==================================
+         APPLICATION DATA FLOW
+         ================================== -->
+
+    <section
+        class="architecture-subsection"
+        data-reveal
+    >
+
+        <div class="subsection-heading">
+
+            <span class="architecture-eyebrow">
+                03 / REQUEST LIFECYCLE
+            </span>
+
+            <h3>Application data flow.</h3>
+
+            <p>
+                A simplified representation of how an
+                application request moves through the system.
+            </p>
+
+        </div>
+
+        <div class="data-flow-panel glass">
+
+            <div
+                class="data-flow-track"
+                role="list"
+                aria-label="Application request lifecycle"
+            >
+
+                {architecture.dataFlow.map((step, index) => {
+
+                    const isSecurity =
+                        /security|middleware/i.test(step);
+
+                    return (
+
+                        <div
+                            class="flow-item"
+                            role="listitem"
+                        >
+
+                            <div
+                                class:list={[
+                                    "flow-node",
+                                    {
+                                        "is-security": isSecurity
+                                    }
+                                ]}
+                                style={`--flow-index: ${index};`}
+                            >
+
+                                <span class="flow-number">
+
+                                    {formatNumber(index + 1)}
+
+                                </span>
+
+                                <strong>{step}</strong>
+
+                            </div>
+
+                            {index <
+                                architecture.dataFlow.length - 1 && (
+
+                                <span
+                                    class="flow-connector"
+                                    aria-hidden="true"
+                                >
+
+                                    <span class="connector-line"></span>
+
+                                    <span class="connector-pulse"></span>
+
+                                </span>
+
+                            )}
+
+                        </div>
+
+                    );
+
+                })}
+
+            </div>
+
+            <p class="diagram-caption">
+
+                Simplified logical data flow.
+                Actual request handling may include
+                additional application operations.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ==================================
+         DATABASE ENTITY VISUALIZATION
+         ================================== -->
+
+    <section
+        class="architecture-subsection"
+        data-reveal
+    >
+
+        <div class="subsection-heading">
+
+            <span class="architecture-eyebrow">
+                04 / DATA STRUCTURE
+            </span>
+
+            <h3>Core database entities.</h3>
+
+            <p>
+                Main application data entities supporting
+                the system's functionality.
+            </p>
+
+        </div>
+
+        <div class="database-panel glass">
+
+            <div class="database-header">
+
+                <div class="database-symbol">
+
+                    <svg
+                        width="42"
+                        height="42"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+
+                        <ellipse
+                            cx="12"
+                            cy="5"
+                            rx="8"
+                            ry="3"
+                        />
+
+                        <path d="M4 5v14c0 4 16 4 16 0V5" />
+
+                        <path d="M4 12c0 4 16 4 16 0" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <span class="detail-label">
+                        DATABASE ENTITIES
+                    </span>
+
+                    <strong class="database-count">
+
+                        {formatNumber(
+                            architecture.databaseEntities.length
+                        )}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="database-grid">
+
+                {architecture.databaseEntities.map(
+                    (entity, index) => (
+
+                        <div class="database-entity">
+
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                aria-hidden="true"
+                            >
+
+                                <rect
+                                    x="3"
+                                    y="4"
+                                    width="18"
+                                    height="16"
+                                    rx="2"
+                                />
+
+                                <path d="M3 9h18" />
+
+                                <path d="M9 9v11" />
+
+                            </svg>
+
+                            <span>{entity}</span>
+
+                            <small>
+                                {formatNumber(index + 1)}
+                            </small>
+
+                        </div>
+
+                    )
+                )}
+
+            </div>
+
+            <p class="diagram-caption">
+
+                Selected database entities, not a complete
+                database schema or entity-relationship diagram.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ==================================
+         ARCHITECTURE LEGEND
+         ================================== -->
+
+    <div class="architecture-legend">
+
+        <span>
+
+            <i class="legend-standard"></i>
+
+            Application component
+
+        </span>
+
+        <span>
+
+            <i class="legend-security"></i>
+
+            Security-related component
+
+        </span>
+
+        <span>
+
+            <i class="legend-active"></i>
+
+            Selected component
+
+        </span>
+
+    </div>
+
+    <!-- ==================================
+         SAFELY SERIALIZED LAYER DATA
+         ================================== -->
+
+    <div hidden data-architecture-data>
+
+        {layers.map((layer) => (
+
+            <div
+                data-layer-entry
+                data-name={layer.name}
+                data-description={layer.description}
+                data-technologies={
+                    JSON.stringify(layer.technologies)
+                }
+            ></div>
+
+        ))}
+
+    </div>
+
+    <!-- FALLBACK WITHOUT JAVASCRIPT -->
+
+    <noscript>
+
+        <div class="architecture-fallback glass">
+
+            {layers.map((layer) => (
+
+                <section>
+
+                    <h3>{layer.name}</h3>
+
+                    <p>{layer.description}</p>
+
+                    <p>
+                        {layer.technologies.join(" · ")}
+                    </p>
+
+                </section>
+
+            ))}
+
+        </div>
+
+    </noscript>
+
+</div>
+
+<script>
+
+    /* ======================================
+       INTERACTIVE ARCHITECTURE ENGINE
+       ====================================== */
+
+    function initializeArchitectures() {
+
+        const components =
+            document.querySelectorAll<HTMLElement>(
+                "[data-project-architecture]"
+            );
+
+        components.forEach((component) => {
+
+            if (component.dataset.initialized === "true") {
+                return;
+            }
+
+            const buttons = Array.from(
+                component.querySelectorAll<HTMLButtonElement>(
+                    "[data-layer-button]"
+                )
+            );
+
+            const entries = Array.from(
+                component.querySelectorAll<HTMLElement>(
+                    "[data-layer-entry]"
+                )
+            );
+
+            const selectedNumber =
+                component.querySelector<HTMLElement>(
+                    "[data-selected-number]"
+                );
+
+            const selectedName =
+                component.querySelector<HTMLElement>(
+                    "[data-selected-name]"
+                );
+
+            const selectedDescription =
+                component.querySelector<HTMLElement>(
+                    "[data-selected-description]"
+                );
+
+            const technologyContainer =
+                component.querySelector<HTMLElement>(
+                    "[data-selected-technologies]"
+                );
+
+            const selectedCounter =
+                component.querySelector<HTMLElement>(
+                    "[data-selected-counter]"
+                );
+
+            const securityNote =
+                component.querySelector<HTMLElement>(
+                    "[data-security-note]"
+                );
+
+            const detailsPanel =
+                component.querySelector<HTMLElement>(
+                    "[data-layer-details]"
+                );
+
+            if (entries.length === 0) {
+                return;
+            }
+
+            component.dataset.initialized = "true";
+
+            let activeIndex = 0;
+
+            const reducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            );
+
+            const formatNumber = (number: number) =>
+                String(number).padStart(2, "0");
+
+            /* ==================================
+               SELECT ARCHITECTURE LAYER
+               ================================== */
+
+            function selectLayer(index: number) {
+
+                if (
+                    index < 0 ||
+                    index >= entries.length
+                ) {
+                    return;
+                }
+
+                activeIndex = index;
+
+                const entry = entries[index];
+
+                const name =
+                    entry.dataset.name ?? "";
+
+                const description =
+                    entry.dataset.description ?? "";
+
+                let technologies: string[] = [];
+
+                try {
+
+                    const parsed: unknown = JSON.parse(
+                        entry.dataset.technologies ?? "[]"
+                    );
+
+                    if (Array.isArray(parsed)) {
+
+                        technologies = parsed.filter(
+                            (item): item is string =>
+                                typeof item === "string"
+                        );
+
+                    }
+
+                } catch {
+
+                    technologies = [];
+
+                }
+
+                /* Update selected button */
+
+                buttons.forEach((button, buttonIndex) => {
+
+                    const isActive =
+                        buttonIndex === activeIndex;
+
+                    button.classList.toggle(
+                        "is-active",
+                        isActive
+                    );
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(isActive)
+                    );
+
+                });
+
+                /* Update layer information */
+
+                if (selectedNumber) {
+
+                    selectedNumber.textContent =
+                        `L${formatNumber(index + 1)}`;
+
+                }
+
+                if (selectedName) {
+
+                    selectedName.textContent = name;
+
+                }
+
+                if (selectedDescription) {
+
+                    selectedDescription.textContent =
+                        description;
+
+                }
+
+                if (selectedCounter) {
+
+                    selectedCounter.textContent =
+                        `${formatNumber(index + 1)} / ` +
+                        formatNumber(entries.length);
+
+                }
+
+                /* Render technology tags safely */
+
+                if (technologyContainer) {
+
+                    const fragment =
+                        document.createDocumentFragment();
+
+                    technologies.forEach((technology) => {
+
+                        const tag =
+                            document.createElement("span");
+
+                        tag.className = "technology-tag";
+
+                        tag.textContent = technology;
+
+                        fragment.appendChild(tag);
+
+                    });
+
+                    technologyContainer.replaceChildren(
+                        fragment
+                    );
+
+                }
+
+                /* Highlight security-related layers */
+
+                const isSecurity =
+                    name.toLowerCase().includes("security");
+
+                if (securityNote) {
+
+                    securityNote.hidden = !isSecurity;
+
+                }
+
+                detailsPanel?.classList.toggle(
+                    "is-security-selected",
+                    isSecurity
+                );
+
+                /* Smooth information transition */
+
+                const animationsEnabled =
+                    !reducedMotion.matches &&
+                    document.documentElement
+                        .dataset.animations !== "false";
+
+                if (
+                    animationsEnabled &&
+                    detailsPanel &&
+                    typeof detailsPanel.animate === "function"
+                ) {
+
+                    detailsPanel.getAnimations().forEach(
+                        (animation) => animation.cancel()
+                    );
+
+                    detailsPanel.animate(
+                        [
+                            {
+                                opacity: 0.65,
+                                transform: "translateY(4px)"
+                            },
+                            {
+                                opacity: 1,
+                                transform: "translateY(0)"
+                            }
+                        ],
+                        {
+                            duration: 280,
+                            easing: "ease-out"
+                        }
+                    );
+
+                }
+
+            }
+
+            /* ==================================
+               CLICK INTERACTIONS
+               ================================== */
+
+            buttons.forEach((button, index) => {
+
+                button.addEventListener(
+                    "click",
+                    () => selectLayer(index)
+                );
+
+                /* Keyboard navigation */
+
+                button.addEventListener(
+                    "keydown",
+                    (event) => {
+
+                        let nextIndex = index;
+
+                        switch (event.key) {
+
+                            case "ArrowDown":
+                            case "ArrowRight":
+
+                                nextIndex =
+                                    (index + 1) %
+                                    buttons.length;
+
+                                break;
+
+                            case "ArrowUp":
+                            case "ArrowLeft":
+
+                                nextIndex =
+                                    (
+                                        index - 1 +
+                                        buttons.length
+                                    ) % buttons.length;
+
+                                break;
+
+                            case "Home":
+
+                                nextIndex = 0;
+
+                                break;
+
+                            case "End":
+
+                                nextIndex =
+                                    buttons.length - 1;
+
+                                break;
+
+                            default:
+
+                                return;
+
+                        }
+
+                        event.preventDefault();
+
+                        selectLayer(nextIndex);
+
+                        buttons[nextIndex]?.focus();
+
+                    }
+                );
+
+            });
+
+            /* Initialize first layer */
+
+            selectLayer(0);
+
+        });
+
+    }
+
+    initializeArchitectures();
+
+    document.addEventListener(
+        "astro:page-load",
+        initializeArchitectures
+    );
+
+</script>
+
+<style>
+
+    /* ======================================
+       COMPONENT FOUNDATION
+       ====================================== */
+
+    .architecture-component {
+        --architecture-security: #779c8b;
+        --architecture-security-text:
+            var(--color-success, #779c8b);
+
+        min-width: 0;
+    }
+
+    .architecture-intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    .architecture-eyebrow {
+        display: block;
+        margin-bottom: 10px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: var(--color-text-muted);
+    }
+
+    .architecture-intro h3 {
+        margin-bottom: 12px;
+        font-size: clamp(1.3rem, 3vw, 1.9rem);
+    }
+
+    .architecture-intro p,
+    .subsection-heading p {
+        max-width: 750px;
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+    }
+
+    .architecture-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
+        font-size: 10px;
+        color: var(--color-text-muted);
+    }
+
+    .status-indicator {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color-warning);
+    }
+
+    .status-indicator.is-completed {
+        background: var(--color-success);
+    }
+
+    /* ======================================
+       ARCHITECTURE WORKSPACE
+       ====================================== */
+
+    .architecture-workspace {
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1.1fr)
+            minmax(0, 1fr);
+
+        gap: 24px;
+
+        padding: clamp(16px, 3vw, 30px);
+
+        border-radius: var(--radius-xl);
+
+    }
+
+    .architecture-map {
+        min-width: 0;
+    }
+
+    .panel-heading {
+        margin-bottom: 18px;
+    }
+
+    .panel-heading > span {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: var(--color-text-muted);
+    }
+
+    .panel-heading p {
+        margin-top: 6px;
+        font-size: 11px;
+        color: var(--color-text-secondary);
+    }
+
+    /* ======================================
+       INTERACTIVE LAYER NODES
+       ====================================== */
+
+    .layer-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .layer-node {
+
+        display: flex;
+        align-items: center;
+
+        width: 100%;
+        min-width: 0;
+
+        gap: 13px;
+
+        padding: 15px;
+
+        text-align: left;
+
+        background: var(--color-surface);
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        color: var(--color-text-primary);
+
+        cursor: pointer;
+
+        transition:
+            background-color var(--transition-normal),
+            border-color var(--transition-normal),
+            transform var(--transition-normal),
+            box-shadow var(--transition-normal);
+
+    }
+
+    .layer-node.is-active {
+
+        border-color: var(--color-text-primary);
+
+        background: var(--color-surface-secondary);
+
+        box-shadow: var(--shadow-sm);
+
+    }
+
+    .layer-node.is-security {
+
+        border-left:
+            3px solid var(--architecture-security);
+
+    }
+
+    .layer-node.is-security.is-active {
+
+        border-color: var(--architecture-security);
+
+    }
+
+    .layer-icon {
+
+        display: grid;
+        place-items: center;
+
+        width: 44px;
+        height: 44px;
+
+        flex-shrink: 0;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .is-security .layer-icon {
+        color: var(--architecture-security-text);
+    }
+
+    .layer-name {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 4px;
+
+        flex: 1;
+        min-width: 0;
+
+    }
+
+    .layer-number {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        color: var(--color-text-muted);
+    }
+
+    .layer-name strong {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .layer-preview {
+        font-size: 10px;
+        line-height: 1.6;
+        color: var(--color-text-muted);
+    }
+
+    .layer-arrow {
+
+        flex-shrink: 0;
+
+        color: var(--color-text-muted);
+
+        transition:
+            transform var(--transition-normal),
+            color var(--transition-normal);
+
+    }
+
+    .layer-node.is-active .layer-arrow {
+
+        transform: translateX(3px);
+
+        color: var(--color-text-primary);
+
+    }
+
+    @media (hover: hover) {
+
+        .layer-node:hover {
+
+            background: var(--color-surface-secondary);
+
+            transform: translateX(3px);
+
+        }
+
+    }
+
+    /* ======================================
+       LAYER INSPECTOR
+       ====================================== */
+
+    .architecture-details {
+
+        display: flex;
+        flex-direction: column;
+
+        min-width: 0;
+
+        padding: clamp(20px, 3vw, 28px);
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-lg);
+
+        background: var(--color-surface);
+
+        transition:
+            border-color var(--transition-normal);
+
+    }
+
+    .architecture-details.is-security-selected {
+
+        border-color:
+            var(--architecture-security);
+
+    }
+
+    .selected-layer-label {
+
+        display: flex;
+        align-items: center;
+
+        gap: 8px;
+
+        margin-top: 12px;
+        margin-bottom: 16px;
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .selected-layer-label > span:first-child {
+
+        padding: 5px 8px;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+    }
+
+    .architecture-details > h3 {
+
+        font-size: clamp(1.4rem, 3vw, 2rem);
+
+        line-height: 1.25;
+
+    }
+
+    .selected-description {
+
+        margin-top: 16px;
+
+        font-size: 14px;
+
+        line-height: 1.9;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .selected-technologies {
+
+        margin-top: 26px;
+
+    }
+
+    .detail-label {
+
+        display: block;
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        letter-spacing: 0.08em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .technology-list {
+
+        display: flex;
+        flex-wrap: wrap;
+
+        gap: 7px;
+
+        margin-top: 12px;
+
+    }
+
+    .technology-tag,
+    .technology-list :global(.technology-tag) {
+
+        display: inline-block;
+
+        padding: 6px 10px;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-sm);
+
+        background: var(--color-surface-secondary);
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        line-height: 1.5;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    /* ======================================
+       SECURITY CONSIDERATIONS
+       ====================================== */
+
+    .security-note {
+
+        display: flex;
+        align-items: flex-start;
+
+        gap: 12px;
+
+        margin-top: 24px;
+
+        padding: 16px;
+
+        border: 1px solid var(--architecture-security);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface-secondary);
+
+    }
+
+    .security-note[hidden] {
+        display: none;
+    }
+
+    .security-note svg {
+
+        flex-shrink: 0;
+
+        color: var(--architecture-security-text);
+
+    }
+
+    .security-note strong {
+
+        font-size: 12px;
+
+        color: var(--color-text-primary);
+
+    }
+
+    .security-note p {
+
+        margin-top: 6px;
+
+        font-size: 11px;
+
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .inspector-footer {
+
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+        margin-top: auto;
+
+        padding-top: 30px;
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       ARCHITECTURE SUBSECTIONS
+       ====================================== */
+
+    .architecture-subsection {
+
+        margin-top: 48px;
+
+    }
+
+    .subsection-heading {
+
+        margin-bottom: 22px;
+
+    }
+
+    .subsection-heading h3 {
+
+        margin-bottom: 10px;
+
+        font-size: clamp(1.4rem, 3vw, 2rem);
+
+    }
+
+    /* ======================================
+       APPLICATION DATA FLOW
+       ====================================== */
+
+    .data-flow-panel {
+
+        padding: clamp(20px, 4vw, 36px);
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .data-flow-track {
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+
+    }
+
+    .flow-item {
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+
+        width: 100%;
+
+    }
+
+    .flow-node {
+
+        display: flex;
+        align-items: center;
+
+        gap: 16px;
+
+        width: 100%;
+        max-width: 440px;
+
+        padding: 16px 20px;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface);
+
+    }
+
+    .flow-node.is-security {
+
+        border-color: var(--architecture-security);
+
+        border-left-width: 3px;
+
+    }
+
+    .flow-number {
+
+        font-family: var(--font-mono);
+
+        font-size: 11px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .flow-node strong {
+
+        font-size: 13px;
+
+        font-weight: 500;
+
+    }
+
+    .flow-connector {
+
+        position: relative;
+
+        display: block;
+
+        width: 2px;
+        height: 26px;
+
+        overflow: hidden;
+
+    }
+
+    .connector-line {
+
+        position: absolute;
+
+        inset: 0;
+
+        background: var(--color-border);
+
+    }
+
+    .connector-pulse {
+
+        position: absolute;
+
+        top: 0;
+        left: 0;
+
+        width: 2px;
+        height: 9px;
+
+        border-radius: 4px;
+
+        background: var(--color-text-secondary);
+
+        animation: flow-pulse 2.8s linear 2;
+
+    }
+
+    @keyframes flow-pulse {
+
+        from {
+            transform: translateY(-10px);
+            opacity: 0;
+        }
+
+        30% {
+            opacity: 1;
+        }
+
+        80% {
+            opacity: 1;
+        }
+
+        to {
+            transform: translateY(26px);
+            opacity: 0;
+        }
+
+    }
+
+    .diagram-caption {
+
+        margin-top: 24px;
+
+        font-size: 11px;
+
+        line-height: 1.7;
+
+        text-align: center;
+
+        color: var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       DATABASE ENTITY VISUALIZATION
+       ====================================== */
+
+    .database-panel {
+
+        padding: clamp(20px, 4vw, 36px);
+
+        border-radius: var(--radius-lg);
+
+    }
+
+    .database-header {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 20px;
+
+        margin-bottom: 24px;
+
+        padding-bottom: 24px;
+
+        border-bottom: 1px solid var(--color-border);
+
+    }
+
+    .database-symbol {
+
+        display: grid;
+        place-items: center;
+
+        width: 76px;
+        height: 76px;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-lg);
+
+        background: var(--color-surface-secondary);
+
+        color: var(--color-text-primary);
+
+    }
+
+    .database-count {
+
+        display: block;
+
+        margin-top: 4px;
+
+        font-family: var(--font-heading);
+
+        font-size: 2.5rem;
+
+        line-height: 1;
+
+        letter-spacing: -0.05em;
+
+    }
+
+    .database-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 10px;
+
+    }
+
+    .database-entity {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        min-width: 0;
+
+        padding: 16px;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: var(--radius-md);
+
+        background: var(--color-surface);
+
+        transition:
+            background-color var(--transition-normal),
+            border-color var(--transition-normal);
+
+    }
+
+    .database-entity svg {
+
+        flex-shrink: 0;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .database-entity > span {
+
+        flex: 1;
+
+        min-width: 0;
+
+        overflow-wrap: anywhere;
+
+        font-size: 12px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .database-entity small {
+
+        flex-shrink: 0;
+
+        font-family: var(--font-mono);
+
+        font-size: 9px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    @media (hover: hover) {
+
+        .database-entity:hover {
+
+            border-color: var(--color-text-muted);
+
+            background: var(--color-surface-secondary);
+
+        }
+
+    }
+
+    /* ======================================
+       ARCHITECTURE LEGEND
+       ====================================== */
+
+    .architecture-legend {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        justify-content: center;
+
+        align-items: center;
+
+        gap: 20px;
+
+        margin-top: 24px;
+
+    }
+
+    .architecture-legend > span {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        font-size: 10px;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .architecture-legend i {
+
+        width: 9px;
+        height: 9px;
+
+        border-radius: 3px;
+
+    }
+
+    .legend-standard {
+
+        background: var(--color-surface-secondary);
+
+        border: 1px solid var(--color-text-muted);
+
+    }
+
+    .legend-security {
+
+        background: var(--architecture-security);
+
+    }
+
+    .legend-active {
+
+        background: var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       NO-JAVASCRIPT FALLBACK
+       ====================================== */
+
+    .architecture-fallback {
+
+        display: grid;
+
+        gap: 24px;
+
+        margin-top: 24px;
+
+        padding: 24px;
+
+    }
+
+    .architecture-fallback p {
+
+        margin-top: 8px;
+
+        font-size: 13px;
+
+        line-height: 1.7;
+
+    }
+
+    /* ======================================
+       TABLET RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 900px) {
+
+        .architecture-workspace {
+
+            grid-template-columns: 1fr;
+
+            gap: 18px;
+
+        }
+
+        .architecture-details {
+
+            min-height: 280px;
+
+        }
+
+        .database-grid {
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+        }
+
+    }
+
+    /* ======================================
+       MOBILE RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 600px) {
+
+        .architecture-intro {
+
+            flex-direction: column;
+
+            gap: 12px;
+
+        }
+
+        .architecture-workspace {
+
+            padding: 12px;
+
+        }
+
+        .architecture-details {
+
+            padding: 18px;
+
+        }
+
+        .layer-node {
+
+            padding: 12px;
+
+            gap: 10px;
+
+        }
+
+        .layer-icon {
+
+            width: 38px;
+            height: 38px;
+
+        }
+
+        .layer-name strong {
+
+            font-size: 12px;
+
+        }
+
+        .layer-preview {
+
+            font-size: 9px;
+
+        }
+
+        .selected-description {
+
+            font-size: 13px;
+
+        }
+
+        .architecture-subsection {
+
+            margin-top: 36px;
+
+        }
+
+        .database-grid {
+
+            grid-template-columns: 1fr;
+
+        }
+
+        .database-entity {
+
+            padding: 13px;
+
+        }
+
+        .architecture-legend {
+
+            justify-content: flex-start;
+
+            gap: 12px;
+
+        }
+
+        .flow-node {
+
+            padding: 14px;
+
+        }
+
+        .flow-node strong {
+
+            font-size: 12px;
+
+        }
+
+    }
+
+    /* ======================================
+       REDUCED MOTION ACCESSIBILITY
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .layer-node,
+        .layer-arrow,
+        .architecture-details,
+        .database-entity {
+
+            transition: none !important;
+
+        }
+
+        .layer-node:hover,
+        .layer-node.is-active .layer-arrow {
+
+            transform: none;
+
+        }
+
+        .connector-pulse {
+
+            animation: none !important;
+
+            display: none;
+
+        }
+
+    }
+
+    :global(html[data-animations="false"])
+        .connector-pulse {
+
+        animation: none !important;
+
+        display: none;
+
+    }
+
+    :global(html[data-animations="false"])
+        .layer-node,
+
+    :global(html[data-animations="false"])
+        .layer-arrow,
+
+    :global(html[data-animations="false"])
+        .architecture-details,
+
+    :global(html[data-animations="false"])
+        .database-entity {
+
+        transition: none !important;
+
+    }
+
+</style>

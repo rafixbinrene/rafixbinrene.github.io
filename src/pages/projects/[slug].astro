@@ -1,0 +1,2155 @@
+
+---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Dynamic Project Case Study
+   ========================================== */
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Navbar from "../../components/navigation/Navbar.astro";
+
+import ProjectLightbox from "../../components/interactive/ProjectLightbox.astro";
+import ProjectArchitecture from "../../components/interactive/ProjectArchitecture.astro";
+
+import projectData from "../../data/projects.json";
+import profile from "../../data/profile.json";
+
+/* ==========================================
+   STATIC ROUTE GENERATION
+   ========================================== */
+
+export function getStaticPaths() {
+
+    return projectData.projects
+        .filter(
+            (project) =>
+                project.published &&
+                project.caseStudy?.enabled
+        )
+        .map((project) => ({
+            params: {
+                slug: project.slug
+            },
+            props: {
+                project
+            }
+        }));
+
+}
+
+type Project = (typeof projectData.projects)[number];
+
+interface Props {
+    project: Project;
+}
+
+const { project } = Astro.props;
+
+const study = project.caseStudy;
+
+const isCompleted = project.status === "completed";
+
+const formatNumber = (number: number) =>
+    String(number).padStart(2, "0");
+
+/* ==========================================
+   STATUS CONFIGURATION
+   ========================================== */
+
+const statusMap: Record<string, string> = {
+
+    completed: "Completed",
+    "in-progress": "In development",
+    planned: "Planned",
+    archived: "Archived"
+
+};
+
+const status =
+    statusMap[project.status] ?? project.status;
+
+const securityStatusMap: Record<string, string> = {
+
+    implemented: "Implemented",
+    planned: "Planned",
+    "in-development": "In development",
+    "framework-provided": "Framework provided"
+
+};
+
+/* ==========================================
+   PROJECT DETAILS
+   ========================================== */
+
+const details = [
+    {
+        label: "My Role",
+        value: project.role
+    },
+    {
+        label: "Project Status",
+        value: status
+    },
+    {
+        label: "Development Year",
+        value: project.year
+    },
+    {
+        label: "Team Size",
+        value: `${study.projectDetails.teamSize} ${
+            study.projectDetails.teamSize === 1
+                ? "member"
+                : "members"
+        }`
+    },
+    {
+        label: "Methodology",
+        value: study.projectDetails.methodology
+    },
+    {
+        label: "Architecture",
+        value: study.projectDetails.architecture
+    }
+];
+
+/* ==========================================
+   CASE STUDY NAVIGATION
+   ========================================== */
+
+const navigation = [
+    {
+        id: "overview",
+        label: "Overview"
+    },
+    {
+        id: "problem",
+        label: "Problem"
+    },
+    {
+        id: "solution",
+        label: "Solution"
+    },
+    {
+        id: "architecture",
+        label: "Architecture"
+    },
+    {
+        id: "security",
+        label: "Security"
+    },
+    {
+        id: "gallery",
+        label: "Gallery"
+    },
+    {
+        id: "contributions",
+        label: "Contributions"
+    },
+    {
+        id: "challenges",
+        label: "Challenges"
+    },
+    {
+        id: "outcomes",
+        label: "Outcomes"
+    },
+    {
+        id: "lessons",
+        label: "Lessons"
+    },
+    {
+        id: "future",
+        label: "Future"
+    }
+];
+---
+
+<BaseLayout
+    title={project.title}
+    description={project.description}
+    image={project.media.cover || undefined}
+>
+
+    <Navbar slot="header" />
+
+    <article
+        class="case-study"
+        style={`
+            --project-accent: ${project.theme.accent};
+            --project-background: ${project.theme.background};
+            --project-foreground: ${project.theme.foreground};
+        `}
+    >
+
+        <!-- ==================================
+             PROJECT HERO
+             ================================== -->
+
+        <header class="case-hero content-container">
+
+            <a
+                href="/#work"
+                class="back-link animate-fade"
+            >
+
+                <span aria-hidden="true">←</span>
+
+                Back to selected work
+
+            </a>
+
+            <div class="hero-heading animate-up">
+
+                <div class="project-eyebrow">
+
+                    <span>{project.type}</span>
+
+                    <span aria-hidden="true">/</span>
+
+                    <span>{project.year}</span>
+
+                </div>
+
+                <h1>
+                    {project.title}<span>.</span>
+                </h1>
+
+                <p class="project-subtitle">
+                    {project.subtitle}
+                </p>
+
+                <p class="project-headline">
+                    {study.headline}
+                </p>
+
+                <div class="hero-status">
+
+                    <span
+                        class:list={[
+                            "status-dot",
+                            project.status
+                        ]}
+                        aria-hidden="true"
+                    ></span>
+
+                    {status}
+
+                </div>
+
+            </div>
+
+            <!-- PROJECT DETAILS -->
+
+            <div class="project-details">
+
+                {details.map((detail, index) => (
+
+                    <div
+                        class="detail-card glass"
+                        data-reveal
+                        data-reveal-delay={index * 60}
+                    >
+
+                        <span class="detail-label">
+                            {detail.label}
+                        </span>
+
+                        <strong>
+                            {detail.value}
+                        </strong>
+
+                    </div>
+
+                ))}
+
+            </div>
+
+            <!-- PROJECT COVER -->
+
+            {project.media.cover && (
+
+                <figure
+                    class="case-cover"
+                    data-reveal
+                >
+
+                    <img
+                        src={project.media.cover}
+                        alt={project.media.alt}
+                        loading="eager"
+                        decoding="async"
+                    />
+
+                </figure>
+
+            )}
+
+        </header>
+
+        <!-- ==================================
+             CASE STUDY NAVIGATION
+             ================================== -->
+
+        <nav
+            class="case-navigation content-container"
+            aria-label="Case study sections"
+        >
+
+            <div class="case-navigation-inner glass">
+
+                {navigation.map((item) => (
+
+                    <a href={`#${item.id}`}>
+                        {item.label}
+                    </a>
+
+                ))}
+
+            </div>
+
+        </nav>
+
+        <!-- ==================================
+             01 / PROJECT OVERVIEW
+             ================================== -->
+
+        <section
+            id="overview"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    01 / Project Overview
+                </span>
+
+                <h2 class="section-title">
+                    Behind the project.
+                </h2>
+
+                <p class="case-description">
+                    {study.overview}
+                </p>
+
+            </div>
+
+            <div
+                class="technology-stack"
+                data-reveal
+                data-reveal-delay="100"
+            >
+
+                {project.technologies.map((technology) => (
+
+                    <span class="technology-tag">
+                        {technology}
+                    </span>
+
+                ))}
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             02 / PROBLEM STATEMENT
+             ================================== -->
+
+        <section
+            id="problem"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    02 / Problem Statement
+                </span>
+
+                <h2 class="section-title">
+                    The problem.
+                </h2>
+
+                <p class="case-description">
+                    {study.problemStatement.summary}
+                </p>
+
+            </div>
+
+            <div class="numbered-list">
+
+                {study.problemStatement.points.map(
+                    (point, index) => (
+
+                        <div
+                            class="numbered-item"
+                            data-reveal
+                            data-reveal-delay={index * 50}
+                        >
+
+                            <span class="item-number">
+
+                                {formatNumber(index + 1)}
+
+                            </span>
+
+                            <p>{point}</p>
+
+                        </div>
+
+                    )
+                )}
+
+            </div>
+
+            <!-- PROJECT OBJECTIVES -->
+
+            <div class="subsection">
+
+                <h3 data-reveal>
+                    Project objectives
+                </h3>
+
+                <ul class="objective-list">
+
+                    {study.objectives.map((objective) => (
+
+                        <li data-reveal>
+                            {objective}
+                        </li>
+
+                    ))}
+
+                </ul>
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             03 / PROPOSED SOLUTION
+             ================================== -->
+
+        <section
+            id="solution"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    03 / Proposed Solution
+                </span>
+
+                <h2 class="section-title">
+                    Building the solution.
+                </h2>
+
+                <p class="case-description">
+                    {study.solution.summary}
+                </p>
+
+            </div>
+
+            <div class="information-grid">
+
+                {study.solution.approach.map(
+                    (item, index) => (
+
+                        <div
+                            class="information-card glass"
+                            data-reveal
+                            data-reveal-delay={index * 60}
+                        >
+
+                            <span class="card-index">
+
+                                {formatNumber(index + 1)}
+
+                            </span>
+
+                            <h3>{item.title}</h3>
+
+                            <p>{item.description}</p>
+
+                        </div>
+
+                    )
+                )}
+
+            </div>
+
+            <div class="subsection">
+
+                <h3 data-reveal>
+
+                    {isCompleted
+                        ? "System functionality"
+                        : "Intended system functionality"}
+
+                </h3>
+
+                <div class="feature-grid">
+
+                    {project.highlights.map((feature) => (
+
+                        <div
+                            class="feature-item"
+                            data-reveal
+                        >
+
+                            <span aria-hidden="true">+</span>
+
+                            {feature}
+
+                        </div>
+
+                    ))}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             04 / INTERACTIVE SYSTEM ARCHITECTURE
+             ================================== -->
+
+        <section
+            id="architecture"
+            class="case-section content-container"
+        >
+
+            <div
+                class="component-section-heading"
+                data-reveal
+            >
+
+                <span class="section-label">
+                    04 / System Architecture
+                </span>
+
+                <h2 class="section-title">
+                    Under the hood.
+                </h2>
+
+            </div>
+
+            <!-- REUSABLE ARCHITECTURE COMPONENT -->
+
+            <ProjectArchitecture
+                architecture={study.architecture}
+                projectTitle={project.title}
+                projectStatus={project.status}
+            />
+
+        </section>
+
+        <!-- ==================================
+             05 / SECURITY IMPLEMENTATION
+             ================================== -->
+
+        <section
+            id="security"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    05 / Application Security
+                </span>
+
+                <h2 class="section-title">
+                    Security by design.
+                </h2>
+
+                <p class="case-description">
+
+                    Security controls and development
+                    considerations supporting application
+                    protection, data integrity, and
+                    operational accountability.
+
+                </p>
+
+            </div>
+
+            <div class="security-grid">
+
+                {study.securityDetails.map((control) => (
+
+                    <div
+                        class="security-card glass"
+                        data-reveal
+                    >
+
+                        <!-- CONTROL STATUS -->
+
+                        <div class="security-card-header">
+
+                            <div class="security-icon">
+
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+
+                                    <path
+                                        d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"
+                                    />
+
+                                    <path d="m9 12 2 2 4-4" />
+
+                                </svg>
+
+                            </div>
+
+                            <span
+                                class:list={[
+                                    "security-status",
+                                    control.status
+                                ]}
+                            >
+
+                                {securityStatusMap[
+                                    control.status
+                                ] ?? control.status}
+
+                            </span>
+
+                        </div>
+
+                        <!-- CONTROL INFORMATION -->
+
+                        <span class="security-category">
+                            {control.category}
+                        </span>
+
+                        <h3>{control.title}</h3>
+
+                        <p>{control.description}</p>
+
+                        <!-- SECURITY PURPOSE -->
+
+                        <div class="security-detail">
+
+                            <strong>Security purpose</strong>
+
+                            <p>{control.purpose}</p>
+
+                        </div>
+
+                        <!-- IMPLEMENTATION DETAILS -->
+
+                        <div class="security-detail">
+
+                            <strong>Implementation</strong>
+
+                            <p>{control.implementation}</p>
+
+                        </div>
+
+                        <!-- SECURITY COMPETENCIES -->
+
+                        <div class="technology-stack">
+
+                            {control.competencies.map(
+                                (competency) => (
+
+                                    <span
+                                        class="technology-tag"
+                                    >
+
+                                        {competency}
+
+                                    </span>
+
+                                )
+                            )}
+
+                        </div>
+
+                    </div>
+
+                ))}
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             06 / INTERACTIVE SCREENSHOT GALLERY
+             ================================== -->
+
+        <section
+            id="gallery"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    06 / Interface Showcase
+                </span>
+
+                <h2 class="section-title">
+                    A closer look.
+                </h2>
+
+                <p class="case-description">
+
+                    Visual previews of the application's
+                    interfaces and user experience.
+
+                    Select a screenshot to explore
+                    it in greater detail.
+
+                </p>
+
+            </div>
+
+            <!-- REUSABLE LIGHTBOX COMPONENT -->
+
+            <ProjectLightbox
+                screenshots={study.galleryDetails}
+                projectTitle={project.title}
+            />
+
+        </section>
+
+        <!-- ==================================
+             07 / PERSONAL CONTRIBUTIONS
+             ================================== -->
+
+        <section
+            id="contributions"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    07 / My Contributions
+                </span>
+
+                <h2 class="section-title">
+                    My role in the process.
+                </h2>
+
+                <p class="case-description">
+                    {project.role}
+                </p>
+
+            </div>
+
+            <div class="information-grid">
+
+                {study.contributions.map(
+                    (contribution, index) => (
+
+                        <div
+                            class="information-card glass"
+                            data-reveal
+                        >
+
+                            <span class="card-index">
+
+                                {formatNumber(index + 1)}
+
+                            </span>
+
+                            <h3>
+                                {contribution.title}
+                            </h3>
+
+                            <p>
+                                {contribution.description}
+                            </p>
+
+                        </div>
+
+                    )
+                )}
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             08 / DEVELOPMENT CHALLENGES
+             ================================== -->
+
+        <section
+            id="challenges"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    08 / Development Challenges
+                </span>
+
+                <h2 class="section-title">
+                    Solving along the way.
+                </h2>
+
+            </div>
+
+            <div class="challenge-list">
+
+                {study.challenges.map((item) => (
+
+                    <div
+                        class="challenge-card glass"
+                        data-reveal
+                    >
+
+                        <div>
+
+                            <span class="detail-label">
+                                Challenge
+                            </span>
+
+                            <h3>
+                                {item.challenge}
+                            </h3>
+
+                        </div>
+
+                        <div>
+
+                            <span class="detail-label">
+                                Approach
+                            </span>
+
+                            <p>
+                                {item.approach}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                ))}
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             09 / PROJECT OUTCOMES
+             ================================== -->
+
+        <section
+            id="outcomes"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    09 / Project Outcomes
+                </span>
+
+                <h2 class="section-title">
+
+                    {isCompleted
+                        ? "What was accomplished."
+                        : "Progress so far."}
+
+                </h2>
+
+            </div>
+
+            <div class="numbered-list">
+
+                {study.outcomes.map((outcome, index) => (
+
+                    <div
+                        class="numbered-item"
+                        data-reveal
+                    >
+
+                        <span class="item-number">
+
+                            {formatNumber(index + 1)}
+
+                        </span>
+
+                        <p>{outcome}</p>
+
+                    </div>
+
+                ))}
+
+            </div>
+
+        </section>
+
+        <!-- ==================================
+             10 / LESSONS LEARNED
+             ================================== -->
+
+        <section
+            id="lessons"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    10 / Lessons Learned
+                </span>
+
+                <h2 class="section-title">
+                    Learning through building.
+                </h2>
+
+            </div>
+
+            <ul class="reflection-list">
+
+                {study.lessonsLearned.map((lesson) => (
+
+                    <li data-reveal>
+                        {lesson}
+                    </li>
+
+                ))}
+
+            </ul>
+
+        </section>
+
+        <!-- ==================================
+             11 / FUTURE IMPROVEMENTS
+             ================================== -->
+
+        <section
+            id="future"
+            class="case-section content-container"
+        >
+
+            <div data-reveal>
+
+                <span class="section-label">
+                    11 / Future Improvements
+                </span>
+
+                <h2 class="section-title">
+                    Room to grow.
+                </h2>
+
+            </div>
+
+            <ul class="reflection-list">
+
+                {study.futureImprovements.map(
+                    (improvement) => (
+
+                        <li data-reveal>
+                            {improvement}
+                        </li>
+
+                    )
+                )}
+
+            </ul>
+
+        </section>
+
+        <!-- ==================================
+             PROJECT CLOSING
+             ================================== -->
+
+        <section class="case-ending content-container">
+
+            <div
+                class="ending-panel glass"
+                data-reveal
+            >
+
+                <span class="section-label">
+                    End of case study
+                </span>
+
+                <h2>
+                    Explore more of my work.
+                </h2>
+
+                <p>
+
+                    Continuing to learn, build, and
+                    develop practical technical skills.
+
+                </p>
+
+                <a
+                    href="/#work"
+                    class="btn btn-primary"
+                >
+
+                    <span aria-hidden="true">←</span>
+
+                    Back to Work Gallery
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </article>
+
+    <!-- ======================================
+         WEBSITE FOOTER
+         ====================================== -->
+
+    <footer
+        slot="footer"
+        class="case-footer content-container"
+    >
+
+        <p>
+
+            © {new Date().getFullYear()}
+            {profile.identity.fullName}
+
+        </p>
+
+        <a href="/">
+
+            Return to homepage ↗
+
+        </a>
+
+    </footer>
+
+</BaseLayout>
+
+<style>
+
+    /* ======================================
+       CASE STUDY FOUNDATION
+       ====================================== */
+
+    .case-study {
+
+        padding-top: 120px;
+
+    }
+
+    .case-hero {
+
+        padding-bottom: 48px;
+
+    }
+
+    .back-link {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin-bottom: 36px;
+
+        font-family: var(--font-mono);
+
+        font-size: 11px;
+
+        color: var(--color-text-muted);
+
+        transition:
+            color var(--transition-normal);
+
+    }
+
+    .back-link:hover {
+
+        color: var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       PROJECT HERO
+       ====================================== */
+
+    .project-eyebrow {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+        margin-bottom: 16px;
+
+        font-family: var(--font-mono);
+
+        font-size: 11px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.15em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .hero-heading h1 {
+
+        font-size:
+            clamp(3rem, 9vw, 7rem);
+
+        line-height: 1.05;
+
+        letter-spacing: -0.065em;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .hero-heading h1 span {
+
+        color: var(--color-text-muted);
+
+    }
+
+    .project-subtitle {
+
+        margin-top: 12px;
+
+        font-size:
+            clamp(1rem, 2vw, 1.4rem);
+
+    }
+
+    .project-headline {
+
+        max-width: 750px;
+
+        margin-top: 24px;
+
+        font-size:
+            clamp(1.1rem, 3vw, 1.75rem);
+
+        line-height: 1.6;
+
+        color: var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       PROJECT STATUS
+       ====================================== */
+
+    .hero-status {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        margin-top: 20px;
+
+        font-size: 12px;
+
+        color: var(--color-text-secondary);
+
+    }
+
+    .status-dot {
+
+        width: 7px;
+
+        height: 7px;
+
+        flex-shrink: 0;
+
+        border-radius: 50%;
+
+        background: var(--color-text-muted);
+
+    }
+
+    .status-dot.completed {
+
+        background: var(--color-success);
+
+    }
+
+    .status-dot.in-progress {
+
+        background: var(--color-warning);
+
+    }
+
+    /* ======================================
+       PROJECT DETAIL CARDS
+       ====================================== */
+
+    .project-details {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 12px;
+
+        margin-block: 36px;
+
+    }
+
+    .detail-card {
+
+        display: flex;
+
+        flex-direction: column;
+
+        min-width: 0;
+
+        gap: 8px;
+
+        padding: 20px;
+
+    }
+
+    .detail-label {
+
+        font-family: var(--font-mono);
+
+        font-size: 10px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.1em;
+
+        color: var(--color-text-muted);
+
+    }
+
+    .detail-card strong {
+
+        font-size: 13px;
+
+        font-weight: 600;
+
+        line-height: 1.6;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    /* ======================================
+       PROJECT COVER
+       ====================================== */
+
+    .case-cover {
+
+        margin: 0;
+
+        padding: 16px;
+
+        background:
+            var(--project-background);
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-xl);
+
+        overflow: hidden;
+
+        box-shadow:
+            var(--shadow-md);
+
+    }
+
+    .case-cover img {
+
+        display: block;
+
+        width: 100%;
+
+        height: auto;
+
+        object-fit: contain;
+
+        border-radius:
+            var(--radius-md);
+
+    }
+
+    /* ======================================
+       CASE STUDY NAVIGATION
+       ====================================== */
+
+    .case-navigation {
+
+        padding-bottom: 24px;
+
+    }
+
+    .case-navigation-inner {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 14px;
+
+    }
+
+    .case-navigation a {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        min-height: 40px;
+
+        padding: 8px 12px;
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 10px;
+
+        color:
+            var(--color-text-secondary);
+
+        border-radius:
+            var(--radius-sm);
+
+        transition:
+
+            background-color
+                var(--transition-normal),
+
+            color
+                var(--transition-normal);
+
+    }
+
+    .case-navigation a:hover {
+
+        background-color:
+            var(--color-surface-secondary);
+
+        color:
+            var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       CONTENT SECTIONS
+       ====================================== */
+
+    .case-section {
+
+        padding-block:
+            clamp(56px, 7vw, 100px);
+
+        border-top:
+            1px solid var(--color-border);
+
+        scroll-margin-top: 100px;
+
+    }
+
+    .case-section .section-title {
+
+        font-size:
+            clamp(2rem, 5vw, 3.5rem);
+
+    }
+
+    .case-description {
+
+        max-width: 850px;
+
+        font-size: 15px;
+
+        line-height: 1.9;
+
+    }
+
+    .component-section-heading {
+
+        margin-bottom: 28px;
+
+    }
+
+    .subsection {
+
+        margin-top: 40px;
+
+    }
+
+    .subsection > h3 {
+
+        margin-bottom: 20px;
+
+        font-size: 1.4rem;
+
+    }
+
+    /* ======================================
+       TECHNOLOGY STACK
+       ====================================== */
+
+    .technology-stack {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        margin-top: 20px;
+
+    }
+
+    .technology-tag {
+
+        padding: 6px 11px;
+
+        background:
+            var(--color-surface-secondary);
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-sm);
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 10px;
+
+        color:
+            var(--color-text-secondary);
+
+        overflow-wrap: anywhere;
+
+    }
+
+    /* ======================================
+       NUMBERED LIST
+       ====================================== */
+
+    .numbered-list {
+
+        display: grid;
+
+        gap: 0;
+
+        margin-top: 28px;
+
+    }
+
+    .numbered-item {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 20px;
+
+        padding-block: 18px;
+
+        border-bottom:
+            1px solid var(--color-border);
+
+    }
+
+    .item-number {
+
+        min-width: 30px;
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 12px;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    .numbered-item p {
+
+        font-size: 14px;
+
+        line-height: 1.8;
+
+    }
+
+    /* ======================================
+       OBJECTIVES AND REFLECTIONS
+       ====================================== */
+
+    .objective-list,
+    .reflection-list {
+
+        display: grid;
+
+        gap: 12px;
+
+        padding-left: 20px;
+
+        margin-block: 24px 0;
+
+        color:
+            var(--color-text-secondary);
+
+        font-size: 14px;
+
+        line-height: 1.8;
+
+        list-style-type: disc;
+
+    }
+
+    .objective-list li,
+    .reflection-list li {
+
+        padding-left: 5px;
+
+    }
+
+    .objective-list li::marker,
+    .reflection-list li::marker {
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       INFORMATION CARDS
+       ====================================== */
+
+    .information-grid,
+    .security-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 18px;
+
+        margin-top: 28px;
+
+    }
+
+    .information-card {
+
+        min-width: 0;
+
+        padding: 28px;
+
+    }
+
+    .card-index {
+
+        display: inline-block;
+
+        margin-bottom: 16px;
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 11px;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    .information-card h3 {
+
+        margin-bottom: 12px;
+
+        font-size: 1.25rem;
+
+    }
+
+    .information-card p {
+
+        font-size: 13px;
+
+        line-height: 1.9;
+
+    }
+
+    /* ======================================
+       SYSTEM FEATURES
+       ====================================== */
+
+    .feature-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+
+    }
+
+    .feature-item {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+        padding: 16px;
+
+        background:
+            var(--color-surface);
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-md);
+
+        font-size: 13px;
+
+        color:
+            var(--color-text-secondary);
+
+    }
+
+    .feature-item span {
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    /* ======================================
+       SECURITY IMPLEMENTATION
+       ====================================== */
+
+    .security-card {
+
+        display: flex;
+
+        flex-direction: column;
+
+        min-width: 0;
+
+        gap: 12px;
+
+        padding: 26px;
+
+    }
+
+    .security-card-header {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+    }
+
+    .security-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        width: 46px;
+
+        height: 46px;
+
+        flex-shrink: 0;
+
+        background:
+            var(--color-surface-secondary);
+
+        border:
+            1px solid var(--color-border);
+
+        border-radius:
+            var(--radius-md);
+
+        color:
+            var(--color-text-primary);
+
+    }
+
+    .security-status {
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 10px;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    .security-status.implemented {
+
+        color:
+            var(--color-success);
+
+    }
+
+    .security-status.in-development {
+
+        color:
+            var(--color-warning);
+
+    }
+
+    .security-status.framework-provided,
+    .security-status.planned {
+
+        color:
+            var(--color-text-secondary);
+
+    }
+
+    .security-category {
+
+        font-family:
+            var(--font-mono);
+
+        font-size: 9px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.1em;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    .security-card h3 {
+
+        font-size: 1.2rem;
+
+    }
+
+    .security-card p {
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+    }
+
+    .security-detail {
+
+        padding-top: 12px;
+
+        border-top:
+            1px solid var(--color-border);
+
+    }
+
+    .security-detail strong {
+
+        display: block;
+
+        margin-bottom: 6px;
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        color:
+            var(--color-text-primary);
+
+    }
+
+    .security-card .technology-stack {
+
+        margin-top: auto;
+
+        padding-top: 8px;
+
+    }
+
+    /* ======================================
+       DEVELOPMENT CHALLENGES
+       ====================================== */
+
+    .challenge-list {
+
+        display: grid;
+
+        gap: 12px;
+
+        margin-top: 28px;
+
+    }
+
+    .challenge-card {
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1.5fr);
+
+        gap: 24px;
+
+        padding: 26px;
+
+    }
+
+    .challenge-card h3 {
+
+        margin-top: 8px;
+
+        font-size: 1.15rem;
+
+    }
+
+    .challenge-card p {
+
+        margin-top: 8px;
+
+        font-size: 13px;
+
+        line-height: 1.8;
+
+    }
+
+    /* ======================================
+       CASE STUDY ENDING
+       ====================================== */
+
+    .case-ending {
+
+        padding-block: 60px 100px;
+
+    }
+
+    .ending-panel {
+
+        padding:
+            clamp(32px, 6vw, 64px);
+
+        text-align: center;
+
+    }
+
+    .ending-panel h2 {
+
+        font-size:
+            clamp(1.8rem, 4vw, 3rem);
+
+    }
+
+    .ending-panel p {
+
+        margin-top: 16px;
+
+        font-size: 14px;
+
+    }
+
+    .ending-panel .btn {
+
+        margin-top: 24px;
+
+    }
+
+    /* ======================================
+       WEBSITE FOOTER
+       ====================================== */
+
+    .case-footer {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        flex-wrap: wrap;
+
+        gap: 16px;
+
+        padding-block: 32px;
+
+        border-top:
+            1px solid var(--color-border);
+
+        font-size: 11px;
+
+        color:
+            var(--color-text-muted);
+
+    }
+
+    .case-footer a {
+
+        color:
+            var(--color-text-secondary);
+
+        transition:
+            color var(--transition-normal);
+
+    }
+
+    .case-footer a:hover {
+
+        color:
+            var(--color-text-primary);
+
+    }
+
+    /* ======================================
+       TABLET RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 900px) {
+
+        .project-details {
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+        }
+
+        .security-card {
+
+            padding: 20px;
+
+        }
+
+    }
+
+    /* ======================================
+       MOBILE RESPONSIVENESS
+       ====================================== */
+
+    @media (max-width: 600px) {
+
+        .case-study {
+
+            padding-top: 100px;
+
+        }
+
+        .case-hero {
+
+            padding-bottom: 32px;
+
+        }
+
+        .back-link {
+
+            margin-bottom: 24px;
+
+        }
+
+        .project-details {
+
+            gap: 8px;
+
+        }
+
+        .detail-card {
+
+            padding: 14px;
+
+        }
+
+        .detail-label {
+
+            font-size: 9px;
+
+        }
+
+        .detail-card strong {
+
+            font-size: 12px;
+
+        }
+
+        .information-grid,
+        .security-grid,
+        .feature-grid,
+        .challenge-card {
+
+            grid-template-columns: 1fr;
+
+        }
+
+        .information-card,
+        .security-card,
+        .challenge-card {
+
+            padding: 20px;
+
+        }
+
+        .case-description {
+
+            font-size: 13px;
+
+        }
+
+        .case-cover {
+
+            padding: 8px;
+
+        }
+
+        .case-navigation-inner {
+
+            justify-content: flex-start;
+
+            flex-wrap: nowrap;
+
+            overflow-x: auto;
+
+            overscroll-behavior-x: contain;
+
+        }
+
+        .case-navigation a {
+
+            flex-shrink: 0;
+
+        }
+
+        .case-section {
+
+            scroll-margin-top: 85px;
+
+        }
+
+        .numbered-item {
+
+            gap: 12px;
+
+        }
+
+        .numbered-item p {
+
+            font-size: 13px;
+
+        }
+
+        .objective-list,
+        .reflection-list {
+
+            font-size: 13px;
+
+        }
+
+        .component-section-heading {
+
+            margin-bottom: 20px;
+
+        }
+
+        .case-ending {
+
+            padding-block: 40px 64px;
+
+        }
+
+        .case-footer {
+
+            flex-direction: column;
+
+            align-items: flex-start;
+
+        }
+
+    }
+
+    /* ======================================
+       SMALL MOBILE SCREENS
+       ====================================== */
+
+    @media (max-width: 360px) {
+
+        .project-details {
+
+            grid-template-columns: 1fr;
+
+        }
+
+        .hero-heading h1 {
+
+            font-size: 2.5rem;
+
+        }
+
+    }
+
+    /* ======================================
+       REDUCED MOTION ACCESSIBILITY
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .back-link,
+        .case-navigation a,
+        .case-footer a {
+
+            transition: none !important;
+
+        }
+
+    }
+
+    :global(html[data-animations="false"])
+        .back-link,
+
+    :global(html[data-animations="false"])
+        .case-navigation a,
+
+    :global(html[data-animations="false"])
+        .case-footer a {
+
+        transition: none !important;
+
+    }
+
+</style>

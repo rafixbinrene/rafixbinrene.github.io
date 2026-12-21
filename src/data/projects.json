@@ -1,0 +1,798 @@
+
+{
+    "projects": [
+        {
+            "id": "ns-beauty",
+            "slug": "ns-beauty",
+            "title": "NS & Beauty",
+            "subtitle": "Appointment and Management System",
+            "category": "Software Development",
+            "type": "Academic Capstone",
+            "year": "2026",
+            "status": "completed",
+            "featured": true,
+            "published": true,
+            "order": 1,
+            "role": "Project Leader and Lead Developer",
+            "description": "A web-based appointment and management system designed to streamline beauty salon operations, improve appointment scheduling, and reduce manual administrative work.",
+            "technologies": [
+                "Laravel",
+                "PHP",
+                "MySQL",
+                "HTML",
+                "CSS",
+                "JavaScript",
+                "Bootstrap",
+                "Chart.js",
+                "FullCalendar"
+            ],
+            "highlights": [
+                "Online appointment scheduling",
+                "Administrator dashboard",
+                "Customer dashboard",
+                "Staff dashboard",
+                "Staff and service management",
+                "Real-time appointment availability",
+                "Automated email notifications",
+                "Customer feedback and ratings",
+                "Business analytics dashboard"
+            ],
+            "security": [
+                "Role-based access control",
+                "Email OTP verification",
+                "Login attempt limits",
+                "Rate limiting",
+                "Session timeout",
+                "CSRF protection",
+                "Input validation",
+                "Account blocking",
+                "Audit logging"
+            ],
+            "media": {
+                "cover": "/images/projects/ns-beauty/cover.png",
+                "thumbnail": "/images/projects/ns-beauty/cover.png",
+                "gallery": [
+                    "/images/projects/ns-beauty/admin-dashboard.png",
+                    "/images/projects/ns-beauty/customer-dashboard.png",
+                    "/images/projects/ns-beauty/staff-dashboard.png"
+                ],
+                "alt": "NS & Beauty appointment and management system"
+            },
+            "links": {
+                "repository": "",
+                "demo": "",
+                "caseStudy": ""
+            },
+            "theme": {
+                "accent": "#B5A18B",
+                "background": "#29231F",
+                "foreground": "#F4EDE5"
+            },
+            "caseStudy": {
+                "enabled": true,
+                "headline": "Transforming manual salon operations into a centralized digital experience.",
+                "overview": "NS & Beauty is a web-based appointment and management system developed as an academic capstone project for a beauty salon in Sabah, Malaysia. The project focused on addressing operational inefficiencies through centralized appointment scheduling, staff coordination, customer management, business analytics, and application security.",
+                "projectDetails": {
+                    "developmentYear": "2026",
+                    "teamSize": 4,
+                    "methodology": "Waterfall",
+                    "platform": "Responsive Web Application",
+                    "architecture": "Model-View-Controller",
+                    "database": "MySQL",
+                    "deployment": "Laravel Cloud",
+                    "clientIndustry": "Beauty and Personal Care"
+                },
+                "problemStatement": {
+                    "summary": "The salon relied on manual and fragmented processes to manage customer appointments, staff availability, and business records.",
+                    "points": [
+                        "Appointments were managed through messaging platforms and manual records.",
+                        "Double bookings could occur when appointment schedules were not synchronized.",
+                        "Customers experienced delays when requesting appointment confirmations.",
+                        "Staff availability was difficult to coordinate manually.",
+                        "Appointment cancellations and missed bookings affected daily operations.",
+                        "Business records were not maintained in a centralized system.",
+                        "Management lacked consolidated analytics to support decision-making."
+                    ]
+                },
+                "objectives": [
+                    "Centralize appointment scheduling and operational records.",
+                    "Reduce scheduling conflicts through availability validation.",
+                    "Improve coordination between administrators, staff, and customers.",
+                    "Provide automated appointment confirmations and reminders.",
+                    "Support management decisions through business analytics.",
+                    "Implement appropriate security controls for user accounts and application data.",
+                    "Provide a responsive and accessible user interface."
+                ],
+                "solution": {
+                    "summary": "A centralized web application was developed using Laravel and MySQL, providing separate interfaces for administrators, staff, and customers.",
+                    "approach": [
+                        {
+                            "title": "Customer Experience",
+                            "description": "Provide customers with online booking, appointment history, service selection, and access to available appointment schedules."
+                        },
+                        {
+                            "title": "Operational Management",
+                            "description": "Enable administrators to manage services, staff schedules, customer appointments, and system records through a centralized dashboard."
+                        },
+                        {
+                            "title": "Staff Coordination",
+                            "description": "Provide staff members with access to relevant appointment schedules and assigned responsibilities."
+                        },
+                        {
+                            "title": "Business Intelligence",
+                            "description": "Present operational information through charts and dashboard summaries to support management decisions."
+                        },
+                        {
+                            "title": "Application Security",
+                            "description": "Apply authentication, authorization, request validation, session management, and audit logging throughout the application."
+                        }
+                    ]
+                },
+                "architecture": {
+                    "title": "Centralized Web Application",
+                    "description": "The system follows Laravel's Model-View-Controller architecture to separate application presentation, business logic, and database operations.",
+                    "layers": [
+                        {
+                            "name": "Presentation Layer",
+                            "technologies": [
+                                "HTML",
+                                "CSS",
+                                "JavaScript",
+                                "Bootstrap"
+                            ],
+                            "description": "Responsive interfaces for administrators, customers, and staff members."
+                        },
+                        {
+                            "name": "Application Layer",
+                            "technologies": [
+                                "Laravel",
+                                "PHP"
+                            ],
+                            "description": "Handles application requests, appointment workflows, authentication, authorization, and business rules."
+                        },
+                        {
+                            "name": "Security Layer",
+                            "technologies": [
+                                "Middleware",
+                                "Validation",
+                                "CSRF Tokens",
+                                "Rate Limiting"
+                            ],
+                            "description": "Applies access restrictions, request validation, session protection, and abuse prevention."
+                        },
+                        {
+                            "name": "Data Layer",
+                            "technologies": [
+                                "MySQL",
+                                "Eloquent ORM"
+                            ],
+                            "description": "Stores and manages application records using structured relational database relationships."
+                        },
+                        {
+                            "name": "Supporting Services",
+                            "technologies": [
+                                "Email Notifications",
+                                "Chart.js",
+                                "FullCalendar"
+                            ],
+                            "description": "Supports appointment communication, business analytics, and calendar visualization."
+                        }
+                    ],
+                    "databaseEntities": [
+                        "Users",
+                        "Customers",
+                        "Staff",
+                        "Services",
+                        "Appointments",
+                        "Appointment Services",
+                        "Staff Days Off",
+                        "Feedback",
+                        "Audit Logs",
+                        "Content Settings"
+                    ],
+                    "dataFlow": [
+                        "User Interface",
+                        "HTTP Request",
+                        "Security Middleware",
+                        "Application Controller",
+                        "Business Logic and Models",
+                        "MySQL Database",
+                        "Application Response"
+                    ]
+                },
+                "securityDetails": [
+                    {
+                        "id": "rbac",
+                        "title": "Role-Based Access Control",
+                        "category": "Authorization",
+                        "status": "implemented",
+                        "description": "Restricts access to application resources according to assigned administrator, staff, and customer roles.",
+                        "purpose": "Reduce unauthorized access and privilege misuse.",
+                        "implementation": "Role-aware access restrictions are applied to protected application functionality.",
+                        "competencies": [
+                            "Access Control",
+                            "Authorization",
+                            "Least Privilege"
+                        ],
+                        "icon": "users"
+                    },
+                    {
+                        "id": "email-otp",
+                        "title": "Email OTP Verification",
+                        "category": "Identity Verification",
+                        "status": "implemented",
+                        "description": "Uses a one-time verification code delivered through email to verify access to the registered email address.",
+                        "purpose": "Strengthen account verification during the relevant authentication workflow.",
+                        "implementation": "Email-based verification codes are generated and validated by the application.",
+                        "competencies": [
+                            "Identity Verification",
+                            "Authentication"
+                        ],
+                        "icon": "key"
+                    },
+                    {
+                        "id": "login-protection",
+                        "title": "Login Attempt Limits",
+                        "category": "Authentication Security",
+                        "status": "implemented",
+                        "description": "Restricts repeated unsuccessful login attempts.",
+                        "purpose": "Reduce exposure to automated password guessing and brute-force attempts.",
+                        "implementation": "Authentication requests are monitored and restricted according to configured login attempt limits.",
+                        "competencies": [
+                            "Brute-Force Mitigation",
+                            "Authentication Security"
+                        ],
+                        "icon": "lock"
+                    },
+                    {
+                        "id": "rate-limiting",
+                        "title": "Rate Limiting",
+                        "category": "Abuse Prevention",
+                        "status": "implemented",
+                        "description": "Limits the frequency of requests to selected application endpoints.",
+                        "purpose": "Reduce automated abuse and excessive request activity.",
+                        "implementation": "Application-level throttling restricts request frequency according to configured limits.",
+                        "competencies": [
+                            "Request Throttling",
+                            "Abuse Prevention"
+                        ],
+                        "icon": "activity"
+                    },
+                    {
+                        "id": "session-security",
+                        "title": "Session Timeout",
+                        "category": "Session Management",
+                        "status": "implemented",
+                        "description": "Expires authenticated sessions according to configured session lifetime rules.",
+                        "purpose": "Reduce risks associated with unattended authenticated sessions.",
+                        "implementation": "Laravel session management is configured to limit session lifetime.",
+                        "competencies": [
+                            "Session Security",
+                            "Authentication Lifecycle"
+                        ],
+                        "icon": "timer"
+                    },
+                    {
+                        "id": "csrf",
+                        "title": "CSRF Protection",
+                        "category": "Web Application Security",
+                        "status": "implemented",
+                        "description": "Uses request verification tokens to protect relevant state-changing application requests.",
+                        "purpose": "Reduce the risk of cross-site request forgery attacks.",
+                        "implementation": "Laravel's CSRF protection is applied to relevant web forms and protected routes.",
+                        "competencies": [
+                            "Web Application Security",
+                            "Secure Request Handling"
+                        ],
+                        "icon": "shield"
+                    },
+                    {
+                        "id": "validation",
+                        "title": "Input Validation",
+                        "category": "Secure Development",
+                        "status": "implemented",
+                        "description": "Validates submitted information before it is processed by the application.",
+                        "purpose": "Reject invalid input and reduce data integrity and application security risks.",
+                        "implementation": "Server-side validation rules are used throughout relevant application workflows.",
+                        "competencies": [
+                            "Secure Coding",
+                            "Input Validation",
+                            "Data Integrity"
+                        ],
+                        "icon": "code"
+                    },
+                    {
+                        "id": "account-blocking",
+                        "title": "Account Blocking",
+                        "category": "Account Protection",
+                        "status": "implemented",
+                        "description": "Provides administrators with the ability to restrict access for selected user accounts.",
+                        "purpose": "Support account management and restrict access when necessary.",
+                        "implementation": "Account status restrictions are incorporated into application access workflows.",
+                        "competencies": [
+                            "Account Management",
+                            "Access Governance"
+                        ],
+                        "icon": "user-x"
+                    },
+                    {
+                        "id": "audit-logging",
+                        "title": "Audit Logging",
+                        "category": "Security Monitoring",
+                        "status": "implemented",
+                        "description": "Records selected application activities for administrative review.",
+                        "purpose": "Improve accountability, operational traceability, and investigation support.",
+                        "implementation": "Relevant application events are recorded in centralized audit records.",
+                        "competencies": [
+                            "Logging",
+                            "Event Monitoring",
+                            "Accountability"
+                        ],
+                        "icon": "file-text"
+                    }
+                ],
+                "contributions": [
+                    {
+                        "title": "Project Leadership",
+                        "description": "Led a four-member capstone team and coordinated development priorities, documentation, testing, and project deliverables."
+                    },
+                    {
+                        "title": "Application Development",
+                        "description": "Served as the lead developer, contributing to application structure, backend functionality, frontend integration, and core system workflows."
+                    },
+                    {
+                        "title": "Database Design",
+                        "description": "Contributed to the design and implementation of relational database structures supporting appointments, user accounts, services, and staff management."
+                    },
+                    {
+                        "title": "Security Implementation",
+                        "description": "Implemented and integrated application-level security controls, including role-based permissions, email verification, authentication restrictions, session management, and audit logging."
+                    },
+                    {
+                        "title": "User Interface Development",
+                        "description": "Contributed to the design and implementation of responsive interfaces for administrators, staff, and customers."
+                    },
+                    {
+                        "title": "Testing and Deployment",
+                        "description": "Participated in functional testing, issue resolution, deployment configuration, and preparation for the final capstone demonstration."
+                    }
+                ],
+                "challenges": [
+                    {
+                        "challenge": "Appointment Scheduling Conflicts",
+                        "approach": "Developed scheduling workflows that consider selected services, staff availability, and existing appointment records."
+                    },
+                    {
+                        "challenge": "Multiple User Roles",
+                        "approach": "Separated application functionality according to administrator, staff, and customer responsibilities."
+                    },
+                    {
+                        "challenge": "Email Verification and Notifications",
+                        "approach": "Configured email delivery services and integrated verification and notification workflows."
+                    },
+                    {
+                        "challenge": "Security and Usability",
+                        "approach": "Balanced authentication restrictions and access controls with practical user workflows."
+                    },
+                    {
+                        "challenge": "Production Deployment",
+                        "approach": "Configured the application environment and addressed deployment-related issues before the final demonstration."
+                    }
+                ],
+                "outcomes": [
+                    "Completed the academic capstone project.",
+                    "Successfully passed the final capstone defense in October 2026.",
+                    "Developed a centralized web-based appointment management application.",
+                    "Delivered separate interfaces for administrators, staff, and customers.",
+                    "Integrated multiple application-level security controls.",
+                    "Deployed the application for production and demonstration purposes.",
+                    "Gained practical experience in team-based software development and deployment."
+                ],
+                "lessonsLearned": [
+                    "Security requirements should be considered throughout the development lifecycle.",
+                    "Authentication and authorization solve different security problems.",
+                    "Application logging supports accountability and incident investigation.",
+                    "Database relationships and validation rules are essential to reliable application workflows.",
+                    "Deployment environments require careful configuration and testing.",
+                    "Effective communication and documentation improve team coordination.",
+                    "Application functionality should be tested against real operational requirements."
+                ],
+                "futureImprovements": [
+                    "Conduct structured application security testing.",
+                    "Expand automated functional and security testing coverage.",
+                    "Introduce more comprehensive security event monitoring.",
+                    "Improve audit log filtering and investigation workflows.",
+                    "Strengthen backup and recovery procedures.",
+                    "Review accessibility and application performance.",
+                    "Evaluate additional authentication security improvements."
+                ],
+                "galleryDetails": [
+                    {
+                        "src": "/images/projects/ns-beauty/admin-dashboard.png",
+                        "title": "Administrator Dashboard",
+                        "description": "Centralized administrative interface for managing salon operations and reviewing business information.",
+                        "alt": "NS & Beauty administrator dashboard"
+                    },
+                    {
+                        "src": "/images/projects/ns-beauty/customer-dashboard.png",
+                        "title": "Customer Dashboard",
+                        "description": "Customer-facing interface for accessing appointment-related services and personal booking information.",
+                        "alt": "NS & Beauty customer dashboard"
+                    },
+                    {
+                        "src": "/images/projects/ns-beauty/staff-dashboard.png",
+                        "title": "Staff Dashboard",
+                        "description": "Staff-facing interface for accessing assigned operational responsibilities and appointment information.",
+                        "alt": "NS & Beauty staff dashboard"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "libris",
+            "slug": "libris",
+            "title": "LIBRIS",
+            "subtitle": "Offline Library Management System",
+            "category": "Software Development",
+            "type": "Independent Project",
+            "year": "2026",
+            "status": "in-progress",
+            "featured": true,
+            "published": true,
+            "order": 2,
+            "role": "Developer",
+            "description": "A standalone offline library management system designed for schools, focusing on efficient book circulation, local data management, accessibility, and long-term usability without recurring hosting costs.",
+            "technologies": [
+                "Laravel",
+                "PHP",
+                "SQLite",
+                "Blade",
+                "HTML",
+                "CSS",
+                "JavaScript"
+            ],
+            "highlights": [
+                "Offline-first architecture",
+                "Single-computer deployment",
+                "Book and inventory management",
+                "Book accession tracking",
+                "Borrower record management",
+                "Borrowing and return workflows",
+                "Configurable school branding",
+                "Excel import and export",
+                "Local data storage",
+                "Reusable school deployment"
+            ],
+            "security": [
+                "Single-operator authentication",
+                "Input validation",
+                "CSRF protection",
+                "Audit logging",
+                "Local data privacy",
+                "Database backup and recovery"
+            ],
+            "media": {
+                "cover": "/images/projects/libris/cover.jpg",
+                "thumbnail": "/images/projects/libris/cover.jpg",
+                "gallery": [
+                    "/images/projects/libris/dashboard.jpg"
+                ],
+                "alt": "LIBRIS offline school library management system"
+            },
+            "links": {
+                "repository": "",
+                "demo": "",
+                "caseStudy": ""
+            },
+            "theme": {
+                "accent": "#91B9D5",
+                "background": "#192A38",
+                "foreground": "#E6F2FC"
+            },
+            "caseStudy": {
+                "enabled": true,
+                "headline": "Making school library management accessible without internet dependency.",
+                "overview": "LIBRIS is an independent software development project intended to provide schools with an affordable and maintainable offline library management solution. The system is being designed for a single librarian operating a standalone computer, with local data storage, configurable school information, and no dependency on paid cloud hosting.",
+                "projectDetails": {
+                    "developmentYear": "2026",
+                    "teamSize": 1,
+                    "methodology": "Iterative Development",
+                    "platform": "Offline Local Web Application",
+                    "architecture": "Model-View-Controller",
+                    "database": "SQLite",
+                    "deployment": "Local Computer",
+                    "clientIndustry": "Education"
+                },
+                "problemStatement": {
+                    "summary": "Schools with limited technical resources need practical library management tools that do not depend on continuous internet access or recurring software subscriptions.",
+                    "points": [
+                        "Manual library records can make book tracking inefficient.",
+                        "Borrowing and return transactions require accurate documentation.",
+                        "Multiple physical copies of the same book need individual accession records.",
+                        "Internet connectivity may be unreliable or unavailable.",
+                        "Recurring software and hosting fees may be difficult to sustain.",
+                        "Student information requires responsible local data management.",
+                        "Schools need accessible reporting and backup procedures."
+                    ]
+                },
+                "objectives": [
+                    "Provide an offline-first library management system.",
+                    "Support individual book copy and accession tracking.",
+                    "Simplify borrowing and return workflows.",
+                    "Maintain centralized local borrower and inventory records.",
+                    "Support Excel-based data import and reporting.",
+                    "Provide configurable school branding and borrowing policies.",
+                    "Minimize recurring operational costs.",
+                    "Establish appropriate local application security and backup controls."
+                ],
+                "solution": {
+                    "summary": "LIBRIS is being developed as a standalone Laravel application using SQLite for local database storage and Blade for its user interface.",
+                    "approach": [
+                        {
+                            "title": "Offline-First Operation",
+                            "description": "Design essential library workflows to operate locally without requiring a continuous internet connection."
+                        },
+                        {
+                            "title": "Efficient Book Circulation",
+                            "description": "Develop simplified workflows for borrower lookup, book selection, borrowing, and returning."
+                        },
+                        {
+                            "title": "Inventory Management",
+                            "description": "Separate book information from individual physical copies to support accurate accession tracking."
+                        },
+                        {
+                            "title": "Configurable Deployment",
+                            "description": "Allow school information, borrowing policies, and report branding to be configured independently for each installation."
+                        },
+                        {
+                            "title": "Data Protection",
+                            "description": "Design authentication, validation, audit logging, and backup procedures appropriate for a standalone local environment."
+                        }
+                    ]
+                },
+                "architecture": {
+                    "title": "Standalone Offline Application",
+                    "description": "The intended architecture places the application and SQLite database on a single local computer, reducing infrastructure requirements and eliminating dependency on a remote application server.",
+                    "layers": [
+                        {
+                            "name": "Presentation Layer",
+                            "technologies": [
+                                "Blade",
+                                "HTML",
+                                "CSS",
+                                "JavaScript"
+                            ],
+                            "description": "A minimalist and accessible librarian interface using locally available assets."
+                        },
+                        {
+                            "name": "Application Layer",
+                            "technologies": [
+                                "Laravel",
+                                "PHP"
+                            ],
+                            "description": "Handles library workflows, business rules, record management, and local application operations."
+                        },
+                        {
+                            "name": "Security Layer",
+                            "technologies": [
+                                "Authentication",
+                                "Middleware",
+                                "Validation",
+                                "Audit Logging"
+                            ],
+                            "description": "Intended to protect librarian access, validate records, and maintain accountability."
+                        },
+                        {
+                            "name": "Data Layer",
+                            "technologies": [
+                                "SQLite",
+                                "Eloquent ORM"
+                            ],
+                            "description": "Stores structured library records in a local relational database."
+                        },
+                        {
+                            "name": "Data Exchange Layer",
+                            "technologies": [
+                                "Excel Import",
+                                "Excel Export",
+                                "Local Backups"
+                            ],
+                            "description": "Planned support for bulk record management, report generation, and local data recovery."
+                        }
+                    ],
+                    "databaseEntities": [
+                        "Users",
+                        "Categories",
+                        "Books",
+                        "Book Copies",
+                        "Borrowers",
+                        "Loans",
+                        "School Settings",
+                        "Audit Logs"
+                    ],
+                    "dataFlow": [
+                        "Librarian Interface",
+                        "Local HTTP Request",
+                        "Application Middleware",
+                        "Application Controller",
+                        "Business Logic and Models",
+                        "SQLite Database",
+                        "Local Application Response"
+                    ]
+                },
+                "securityDetails": [
+                    {
+                        "id": "operator-authentication",
+                        "title": "Single-Operator Authentication",
+                        "category": "Authentication Security",
+                        "status": "planned",
+                        "description": "Restrict access to the application through a dedicated librarian account.",
+                        "purpose": "Prevent unauthorized individuals from accessing library management functionality.",
+                        "implementation": "Authentication requirements are defined for the standalone librarian workflow.",
+                        "competencies": [
+                            "Authentication",
+                            "Access Control"
+                        ],
+                        "icon": "lock"
+                    },
+                    {
+                        "id": "input-validation",
+                        "title": "Input Validation",
+                        "category": "Secure Development",
+                        "status": "planned",
+                        "description": "Validate book, borrower, loan, and imported record information.",
+                        "purpose": "Reduce invalid records and preserve database integrity.",
+                        "implementation": "Server-side validation is intended to be applied to relevant forms and bulk import operations.",
+                        "competencies": [
+                            "Secure Coding",
+                            "Data Integrity"
+                        ],
+                        "icon": "code"
+                    },
+                    {
+                        "id": "csrf-protection",
+                        "title": "CSRF Protection",
+                        "category": "Web Application Security",
+                        "status": "framework-provided",
+                        "description": "Use Laravel's built-in request verification mechanism for relevant protected web routes.",
+                        "purpose": "Reduce exposure to cross-site request forgery.",
+                        "implementation": "Laravel provides CSRF middleware, with application-specific integration and testing to be verified.",
+                        "competencies": [
+                            "Web Application Security",
+                            "Secure Request Handling"
+                        ],
+                        "icon": "shield"
+                    },
+                    {
+                        "id": "audit-trail",
+                        "title": "Audit Logging",
+                        "category": "Security Monitoring",
+                        "status": "in-development",
+                        "description": "Maintain records of selected application activities and record modifications.",
+                        "purpose": "Improve accountability and support administrative review.",
+                        "implementation": "An audit log database structure has been prepared as part of the application foundation.",
+                        "competencies": [
+                            "Logging",
+                            "Accountability",
+                            "Event Monitoring"
+                        ],
+                        "icon": "file-text"
+                    },
+                    {
+                        "id": "data-privacy",
+                        "title": "Local Data Privacy",
+                        "category": "Data Protection",
+                        "status": "planned",
+                        "description": "Keep library and borrower information within a controlled local deployment environment.",
+                        "purpose": "Reduce unnecessary external exposure of school and student information.",
+                        "implementation": "Local data storage is part of the architecture, with file permissions and privacy safeguards requiring further implementation and verification.",
+                        "competencies": [
+                            "Data Privacy",
+                            "Information Protection"
+                        ],
+                        "icon": "database"
+                    },
+                    {
+                        "id": "backup-recovery",
+                        "title": "Database Backup and Recovery",
+                        "category": "Operational Resilience",
+                        "status": "planned",
+                        "description": "Provide a practical method for backing up and restoring the local database.",
+                        "purpose": "Reduce the impact of accidental deletion, corruption, and computer failure.",
+                        "implementation": "Local database backup and recovery workflows are planned for later development and restoration testing.",
+                        "competencies": [
+                            "Availability",
+                            "Backup Management",
+                            "Disaster Recovery"
+                        ],
+                        "icon": "hard-drive"
+                    }
+                ],
+                "contributions": [
+                    {
+                        "title": "Requirements Planning",
+                        "description": "Defined the system requirements, offline operational constraints, and intended librarian workflows."
+                    },
+                    {
+                        "title": "Application Architecture",
+                        "description": "Selected a Laravel and SQLite architecture appropriate for a standalone local application."
+                    },
+                    {
+                        "title": "Database Development",
+                        "description": "Prepared the database foundation for books, individual book copies, categories, borrowers, loans, school settings, and audit records."
+                    },
+                    {
+                        "title": "User Interface Design",
+                        "description": "Established a sky-blue glassmorphism design direction focused on simplicity and efficient librarian interaction."
+                    },
+                    {
+                        "title": "Reusable Product Design",
+                        "description": "Designed the system around configurable school information instead of hardcoded institution-specific requirements."
+                    },
+                    {
+                        "title": "Security Planning",
+                        "description": "Identified local authentication, data validation, auditability, privacy, and backup requirements."
+                    }
+                ],
+                "challenges": [
+                    {
+                        "challenge": "Offline Operation",
+                        "approach": "Design the application around local services, local assets, and SQLite storage rather than remote hosting dependencies."
+                    },
+                    {
+                        "challenge": "Individual Book Copy Tracking",
+                        "approach": "Separate book metadata from physical copy records through relational database structures."
+                    },
+                    {
+                        "challenge": "Reusable School Deployment",
+                        "approach": "Maintain configurable school settings and independent local databases for separate installations."
+                    },
+                    {
+                        "challenge": "Local Data Security",
+                        "approach": "Plan appropriate authentication, file protection, audit logging, and backup procedures."
+                    },
+                    {
+                        "challenge": "Long-Term Maintainability",
+                        "approach": "Use reusable application components and structured database migrations."
+                    }
+                ],
+                "outcomes": [
+                    "Established the offline application architecture.",
+                    "Configured a Laravel development environment with SQLite support.",
+                    "Prepared the core relational database migrations.",
+                    "Established book and book-copy relationships.",
+                    "Defined the single-librarian operational model.",
+                    "Prepared the application design direction and configurable deployment requirements.",
+                    "Development remains ongoing."
+                ],
+                "lessonsLearned": [
+                    "Offline-first architecture requires different operational considerations from cloud-hosted applications.",
+                    "Local data storage does not automatically guarantee data security.",
+                    "Physical inventory tracking benefits from separating item metadata and individual copies.",
+                    "Configurable application settings improve software reusability.",
+                    "Backup and restoration testing are important for standalone applications.",
+                    "Security requirements should be identified before completing application workflows."
+                ],
+                "futureImprovements": [
+                    "Complete core library management workflows.",
+                    "Finalize borrower lookup and circulation interfaces.",
+                    "Implement and test Excel import and export.",
+                    "Complete authentication and access protection.",
+                    "Implement comprehensive application audit logging.",
+                    "Develop database backup and restoration functionality.",
+                    "Conduct functional, security, and usability testing.",
+                    "Prepare standalone deployment documentation.",
+                    "Create a librarian user manual."
+                ],
+                "galleryDetails": [
+                    {
+                        "src": "/images/projects/libris/dashboard.jpg",
+                        "title": "Library Dashboard",
+                        "description": "Current interface preview of the standalone school library management application.",
+                        "alt": "LIBRIS library management dashboard"
+                    }
+                ]
+            }
+        }
+    ]
+}

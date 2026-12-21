@@ -1,0 +1,1083 @@
+{
+    "section":  {
+                    "enabled":  true,
+                    "id":  "cybersecurity",
+                    "eyebrow":  "Defensive Cybersecurity",
+                    "heading":  "Learning to defend.",
+                    "description":  "Documenting my development in cybersecurity through academic coursework, practical security assessments, technical research, and continuous hands-on learning.",
+                    "careerFocus":  "Security Operations and Defensive Cybersecurity",
+                    "targetRole":  "SOC Analyst",
+                    "showPlannedActivities":  false,
+                    "showInProgressActivities":  true,
+                    "showStatistics":  true,
+                    "showFilters":  true
+                },
+    "academicProfile":  {
+                            "enabled":  true,
+                            "institution":  "STI College Pasay-EDSA",
+                            "program":  "Bachelor of Science in Information Technology",
+                            "academicYear":  "2026-2027",
+                            "showInstitution":  true,
+                            "showSubject":  true,
+                            "showAcademicYear":  true,
+                            "showAssignmentType":  true,
+                            "showAcademicContext":  true,
+                            "showOriginalReport":  false,
+                            "showGrades":  false,
+                            "description":  "Selected academic activities demonstrating the practical application of cybersecurity concepts and technical knowledge."
+                        },
+    "activitySources":  [
+                            {
+                                "id":  "academic",
+                                "name":  "Academic Coursework",
+                                "description":  "College assignments, laboratory exercises, and academic security assessments.",
+                                "icon":  "graduation-cap",
+                                "order":  1,
+                                "enabled":  true
+                            },
+                            {
+                                "id":  "independent",
+                                "name":  "Independent Learning",
+                                "description":  "Self-directed technical learning and practical exercises.",
+                                "icon":  "flask-conical",
+                                "order":  2,
+                                "enabled":  true
+                            },
+                            {
+                                "id":  "training",
+                                "name":  "Professional Training",
+                                "description":  "Certification courses and structured cybersecurity training.",
+                                "icon":  "book-open",
+                                "order":  3,
+                                "enabled":  true
+                            },
+                            {
+                                "id":  "home-lab",
+                                "name":  "Personal Home Lab",
+                                "description":  "Activities conducted within personal authorized infrastructure.",
+                                "icon":  "network",
+                                "order":  4,
+                                "enabled":  true
+                            },
+                            {
+                                "id":  "simulation",
+                                "name":  "Simulated SOC",
+                                "description":  "Simulated security operations and incident investigations.",
+                                "icon":  "shield-check",
+                                "order":  5,
+                                "enabled":  true
+                            },
+                            {
+                                "id":  "professional",
+                                "name":  "Professional Experience",
+                                "description":  "Authorized workplace activities approved for public documentation.",
+                                "icon":  "briefcase",
+                                "order":  6,
+                                "enabled":  true
+                            }
+                        ],
+    "categories":  [
+                       {
+                           "id":  "network-security",
+                           "name":  "Network Security",
+                           "description":  "Network protocols, traffic analysis, and network-based threats.",
+                           "icon":  "network",
+                           "order":  1,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "windows-security",
+                           "name":  "Windows Security",
+                           "description":  "Windows administration, event logs, endpoint security, and system monitoring.",
+                           "icon":  "monitor",
+                           "order":  2,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "linux-security",
+                           "name":  "Linux Security",
+                           "description":  "Linux administration, permissions, authentication, and system security.",
+                           "icon":  "terminal",
+                           "order":  3,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "security-operations",
+                           "name":  "Security Operations",
+                           "description":  "Security monitoring, alert triage, detection, and incident investigation.",
+                           "icon":  "shield-check",
+                           "order":  4,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "siem",
+                           "name":  "SIEM and Log Analysis",
+                           "description":  "Security event collection, correlation, querying, and analysis.",
+                           "icon":  "activity",
+                           "order":  5,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "identity-security",
+                           "name":  "Identity and Access Management",
+                           "description":  "Identity protection, authentication, authorization, and Active Directory.",
+                           "icon":  "fingerprint",
+                           "order":  6,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "threat-intelligence",
+                           "name":  "Threat Intelligence",
+                           "description":  "Threat indicators, adversary techniques, and intelligence analysis.",
+                           "icon":  "radar",
+                           "order":  7,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "vulnerability-management",
+                           "name":  "Vulnerability Management",
+                           "description":  "Authorized vulnerability assessments, risk evaluation, and remediation.",
+                           "icon":  "scan-search",
+                           "order":  8,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "application-security",
+                           "name":  "Application Security",
+                           "description":  "Secure development, web application protection, and security testing.",
+                           "icon":  "code",
+                           "order":  9,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "digital-forensics",
+                           "name":  "Digital Forensics",
+                           "description":  "Digital evidence identification, preservation, and analysis.",
+                           "icon":  "search",
+                           "order":  10,
+                           "enabled":  true
+                       },
+                       {
+                           "id":  "security-fundamentals",
+                           "name":  "Security Fundamentals",
+                           "description":  "Foundational security principles, risk management, and defensive concepts.",
+                           "icon":  "lock",
+                           "order":  11,
+                           "enabled":  true
+                       }
+                   ],
+    "activityTypes":  [
+                          {
+                              "id":  "lab",
+                              "name":  "Security Lab",
+                              "pluralName":  "Security Labs",
+                              "icon":  "flask-conical",
+                              "description":  "Hands-on technical security exercises."
+                          },
+                          {
+                              "id":  "investigation",
+                              "name":  "Security Investigation",
+                              "pluralName":  "Investigations",
+                              "icon":  "scan-search",
+                              "description":  "Structured investigation of security events."
+                          },
+                          {
+                              "id":  "research",
+                              "name":  "Technical Research",
+                              "pluralName":  "Research",
+                              "icon":  "book-open",
+                              "description":  "Technical security research and analysis."
+                          },
+                          {
+                              "id":  "assessment",
+                              "name":  "Security Assessment",
+                              "pluralName":  "Assessments",
+                              "icon":  "clipboard-check",
+                              "description":  "Authorized security evaluations."
+                          },
+                          {
+                              "id":  "project",
+                              "name":  "Security Project",
+                              "pluralName":  "Security Projects",
+                              "icon":  "folder-code",
+                              "description":  "Practical cybersecurity implementations."
+                          }
+                      ],
+    "statuses":  [
+                     {
+                         "id":  "planned",
+                         "label":  "Planned",
+                         "description":  "Scheduled for future learning.",
+                         "color":  "neutral"
+                     },
+                     {
+                         "id":  "in-progress",
+                         "label":  "In Progress",
+                         "description":  "Currently being developed or studied.",
+                         "color":  "warning"
+                     },
+                     {
+                         "id":  "completed",
+                         "label":  "Completed",
+                         "description":  "Completed and documented.",
+                         "color":  "success"
+                     },
+                     {
+                         "id":  "archived",
+                         "label":  "Archived",
+                         "description":  "Retained for historical reference.",
+                         "color":  "neutral"
+                     }
+                 ],
+    "difficultyLevels":  [
+                             {
+                                 "id":  "beginner",
+                                 "label":  "Beginner",
+                                 "level":  1
+                             },
+                             {
+                                 "id":  "intermediate",
+                                 "label":  "Intermediate",
+                                 "level":  2
+                             },
+                             {
+                                 "id":  "advanced",
+                                 "label":  "Advanced",
+                                 "level":  3
+                             }
+                         ],
+    "activities":  [
+                       {
+                           "id":  "windows-event-log-analysis",
+                           "slug":  "windows-event-log-analysis",
+                           "title":  "Windows Event Log Analysis",
+                           "subtitle":  "Understanding Windows authentication events",
+                           "type":  "lab",
+                           "source":  "independent",
+                           "category":  "windows-security",
+                           "description":  "Explore Windows Security logs and understand how authentication events can support security monitoring and investigations.",
+                           "status":  "planned",
+                           "difficulty":  "beginner",
+                           "featured":  true,
+                           "published":  false,
+                           "order":  1,
+                           "academic":  {
+                                            "enabled":  false,
+                                            "institution":  "",
+                                            "program":  "",
+                                            "subject":  "",
+                                            "subjectCode":  "",
+                                            "academicYear":  "",
+                                            "semester":  "",
+                                            "assignmentType":  "",
+                                            "activityTitle":  "",
+                                            "individualWork":  null,
+                                            "personalContribution":  "",
+                                            "submissionDate":  null,
+                                            "academicContext":  "",
+                                            "originalReport":  "",
+                                            "showOriginalReport":  false
+                                        },
+                           "dates":  {
+                                         "started":  null,
+                                         "completed":  null,
+                                         "updated":  null
+                                     },
+                           "environment":  {
+                                               "type":  "Personal Lab",
+                                               "operatingSystems":  [
+                                                                        "Windows"
+                                                                    ],
+                                               "platform":  "Local Computer",
+                                               "authorization":  "Personal authorized environment"
+                                           },
+                           "tools":  [
+                                         "Windows Event Viewer",
+                                         "PowerShell"
+                                     ],
+                           "competencies":  [
+                                                "Windows Event Logs",
+                                                "Authentication Monitoring",
+                                                "Log Analysis",
+                                                "Security Event Identification"
+                                            ],
+                           "objectives":  [
+                                              "Understand Windows Event Viewer.",
+                                              "Identify successful and failed authentication events.",
+                                              "Examine relevant Windows Security event IDs.",
+                                              "Document observed events and their security significance."
+                                          ],
+                           "mitreAttack":  [
+
+                                           ],
+                           "methodology":  [
+
+                                           ],
+                           "findings":  [
+
+                                        ],
+                           "outcomes":  [
+
+                                        ],
+                           "lessonsLearned":  [
+
+                                              ],
+                           "limitations":  [
+
+                                           ],
+                           "references":  [
+
+                                          ],
+                           "evidence":  [
+
+                                        ],
+                           "media":  {
+                                         "cover":  "",
+                                         "thumbnail":  "",
+                                         "gallery":  [
+
+                                                     ]
+                                     },
+                           "links":  {
+                                         "repository":  "",
+                                         "report":  "",
+                                         "external":  ""
+                                     },
+                           "caseStudy":  {
+                                             "enabled":  false,
+                                             "executiveSummary":  "",
+                                             "background":  "",
+                                             "scope":  "",
+                                             "procedure":  [
+
+                                                           ],
+                                             "analysis":  "",
+                                             "recommendations":  [
+
+                                                                 ],
+                                             "conclusion":  ""
+                                         },
+                           "publicationReview":  {
+                                                     "accuracyReviewed":  false,
+                                                     "evidenceReviewed":  false,
+                                                     "sensitiveInformationRemoved":  false,
+                                                     "authorizationConfirmed":  false,
+                                                     "sourcesAttributed":  false,
+                                                     "approvedForPublication":  false,
+                                                     "reviewedDate":  null
+                                                 }
+                       },
+                       {
+                           "id":  "network-traffic-analysis",
+                           "slug":  "network-traffic-analysis",
+                           "title":  "Network Traffic Analysis",
+                           "subtitle":  "Understanding network packets and protocols",
+                           "type":  "lab",
+                           "source":  "independent",
+                           "category":  "network-security",
+                           "description":  "Examine authorized network traffic to understand common protocols, packet structures, and network communication.",
+                           "status":  "planned",
+                           "difficulty":  "beginner",
+                           "featured":  true,
+                           "published":  false,
+                           "order":  2,
+                           "academic":  {
+                                            "enabled":  false,
+                                            "institution":  "",
+                                            "program":  "",
+                                            "subject":  "",
+                                            "subjectCode":  "",
+                                            "academicYear":  "",
+                                            "semester":  "",
+                                            "assignmentType":  "",
+                                            "activityTitle":  "",
+                                            "individualWork":  null,
+                                            "personalContribution":  "",
+                                            "submissionDate":  null,
+                                            "academicContext":  "",
+                                            "originalReport":  "",
+                                            "showOriginalReport":  false
+                                        },
+                           "dates":  {
+                                         "started":  null,
+                                         "completed":  null,
+                                         "updated":  null
+                                     },
+                           "environment":  {
+                                               "type":  "Personal Lab",
+                                               "operatingSystems":  [
+                                                                        "Windows"
+                                                                    ],
+                                               "platform":  "Local Computer",
+                                               "authorization":  "Personal authorized network or training capture"
+                                           },
+                           "tools":  [
+                                         "Wireshark",
+                                         "PowerShell"
+                                     ],
+                           "competencies":  [
+                                                "TCP/IP",
+                                                "DNS",
+                                                "Packet Analysis",
+                                                "Network Traffic Monitoring"
+                                            ],
+                           "objectives":  [
+                                              "Understand network packet structures.",
+                                              "Identify common network protocols.",
+                                              "Apply Wireshark display filters.",
+                                              "Document observations from authorized network traffic."
+                                          ],
+                           "mitreAttack":  [
+
+                                           ],
+                           "methodology":  [
+
+                                           ],
+                           "findings":  [
+
+                                        ],
+                           "outcomes":  [
+
+                                        ],
+                           "lessonsLearned":  [
+
+                                              ],
+                           "limitations":  [
+
+                                           ],
+                           "references":  [
+
+                                          ],
+                           "evidence":  [
+
+                                        ],
+                           "media":  {
+                                         "cover":  "",
+                                         "thumbnail":  "",
+                                         "gallery":  [
+
+                                                     ]
+                                     },
+                           "links":  {
+                                         "repository":  "",
+                                         "report":  "",
+                                         "external":  ""
+                                     },
+                           "caseStudy":  {
+                                             "enabled":  false,
+                                             "executiveSummary":  "",
+                                             "background":  "",
+                                             "scope":  "",
+                                             "procedure":  [
+
+                                                           ],
+                                             "analysis":  "",
+                                             "recommendations":  [
+
+                                                                 ],
+                                             "conclusion":  ""
+                                         },
+                           "publicationReview":  {
+                                                     "accuracyReviewed":  false,
+                                                     "evidenceReviewed":  false,
+                                                     "sensitiveInformationRemoved":  false,
+                                                     "authorizationConfirmed":  false,
+                                                     "sourcesAttributed":  false,
+                                                     "approvedForPublication":  false,
+                                                     "reviewedDate":  null
+                                                 }
+                       },
+                       {
+                           "id":  "siem-alert-investigation",
+                           "slug":  "siem-alert-investigation",
+                           "title":  "SIEM Alert Investigation",
+                           "subtitle":  "Security alert triage and incident analysis",
+                           "type":  "investigation",
+                           "source":  "simulation",
+                           "category":  "security-operations",
+                           "description":  "Develop foundational SOC investigation skills through the analysis of alerts generated within an authorized security lab.",
+                           "status":  "planned",
+                           "difficulty":  "intermediate",
+                           "featured":  true,
+                           "published":  false,
+                           "order":  3,
+                           "academic":  {
+                                            "enabled":  false,
+                                            "institution":  "",
+                                            "program":  "",
+                                            "subject":  "",
+                                            "subjectCode":  "",
+                                            "academicYear":  "",
+                                            "semester":  "",
+                                            "assignmentType":  "",
+                                            "activityTitle":  "",
+                                            "individualWork":  null,
+                                            "personalContribution":  "",
+                                            "submissionDate":  null,
+                                            "academicContext":  "",
+                                            "originalReport":  "",
+                                            "showOriginalReport":  false
+                                        },
+                           "dates":  {
+                                         "started":  null,
+                                         "completed":  null,
+                                         "updated":  null
+                                     },
+                           "environment":  {
+                                               "type":  "Simulated SOC Environment",
+                                               "operatingSystems":  [
+                                                                        "Windows",
+                                                                        "Linux"
+                                                                    ],
+                                               "platform":  "Personal Virtual Lab",
+                                               "authorization":  "Isolated authorized training environment"
+                                           },
+                           "tools":  [
+                                         "Wazuh",
+                                         "Windows Event Logs",
+                                         "Sysmon"
+                                     ],
+                           "competencies":  [
+                                                "Alert Triage",
+                                                "SIEM Monitoring",
+                                                "Event Correlation",
+                                                "Incident Documentation",
+                                                "Threat Detection"
+                                            ],
+                           "objectives":  [
+                                              "Understand the structure of security alerts.",
+                                              "Review associated event logs.",
+                                              "Evaluate the context and potential severity of an alert.",
+                                              "Determine whether available evidence supports escalation.",
+                                              "Create a structured investigation report."
+                                          ],
+                           "mitreAttack":  [
+
+                                           ],
+                           "methodology":  [
+
+                                           ],
+                           "findings":  [
+
+                                        ],
+                           "outcomes":  [
+
+                                        ],
+                           "lessonsLearned":  [
+
+                                              ],
+                           "limitations":  [
+
+                                           ],
+                           "references":  [
+
+                                          ],
+                           "evidence":  [
+
+                                        ],
+                           "media":  {
+                                         "cover":  "",
+                                         "thumbnail":  "",
+                                         "gallery":  [
+
+                                                     ]
+                                     },
+                           "links":  {
+                                         "repository":  "",
+                                         "report":  "",
+                                         "external":  ""
+                                     },
+                           "caseStudy":  {
+                                             "enabled":  false,
+                                             "executiveSummary":  "",
+                                             "background":  "",
+                                             "scope":  "",
+                                             "procedure":  [
+
+                                                           ],
+                                             "analysis":  "",
+                                             "recommendations":  [
+
+                                                                 ],
+                                             "conclusion":  ""
+                                         },
+                           "investigation":  {
+                                                 "caseId":  "",
+                                                 "alertSource":  "",
+                                                 "alertName":  "",
+                                                 "severity":  "",
+                                                 "classification":  "",
+                                                 "affectedAssets":  [
+
+                                                                    ],
+                                                 "indicatorsOfCompromise":  [
+
+                                                                            ],
+                                                 "timeline":  [
+
+                                                              ],
+                                                 "escalationDecision":  "",
+                                                 "disposition":  "",
+                                                 "recommendedActions":  [
+
+                                                                        ]
+                                             },
+                           "publicationReview":  {
+                                                     "accuracyReviewed":  false,
+                                                     "evidenceReviewed":  false,
+                                                     "sensitiveInformationRemoved":  false,
+                                                     "authorizationConfirmed":  false,
+                                                     "sourcesAttributed":  false,
+                                                     "approvedForPublication":  false,
+                                                     "reviewedDate":  null
+                                                 }
+                       },
+                       {
+                           "id":  "https-tls-assessment",
+                           "slug":  "https-tls-assessment",
+                           "title":  "HTTPS and TLS Security Assessment",
+                           "subtitle":  "Comparative analysis of web transport security",
+                           "type":  "assessment",
+                           "source":  "academic",
+                           "category":  "network-security",
+                           "description":  "An academic assessment comparing digital certificates, TLS protocols, cipher suites, and cryptographic configurations using Qualys SSL Labs.",
+                           "status":  "completed",
+                           "difficulty":  "beginner",
+                           "featured":  true,
+                           "published":  false,
+                           "order":  4,
+                           "academic":  {
+                                            "enabled":  true,
+                                            "institution":  "STI College Pasay-EDSA",
+                                            "program":  "Bachelor of Science in Information Technology",
+                                            "subject":  "Information Assurance and Security (DP)",
+                                            "subjectCode":  "",
+                                            "academicYear":  "2026-2027",
+                                            "semester":  "",
+                                            "assignmentType":  "Laboratory Exercise",
+                                            "activityTitle":  "06 Laboratory Exercise 1",
+                                            "individualWork":  null,
+                                            "personalContribution":  "Documented HTTPS assessment results, compared security configurations, and interpreted technical findings.",
+                                            "submissionDate":  null,
+                                            "academicContext":  "A college laboratory exercise examining externally visible HTTPS security configurations.",
+                                            "originalReport":  "",
+                                            "showOriginalReport":  false
+                                        },
+                           "dates":  {
+                                         "started":  null,
+                                         "completed":  "2026-12-02",
+                                         "updated":  "2026-12-06"
+                                     },
+                           "environment":  {
+                                               "type":  "Academic Security Assessment",
+                                               "operatingSystems":  [
+                                                                        "Windows"
+                                                                    ],
+                                               "platform":  "Browser-based SSL/TLS assessment",
+                                               "authorization":  "Academic exercise. Target authorization remains subject to confirmation."
+                                           },
+                           "tools":  [
+                                         "Qualys SSL Labs",
+                                         "Microsoft Edge"
+                                     ],
+                           "competencies":  [
+                                                "SSL/TLS Analysis",
+                                                "Digital Certificate Analysis",
+                                                "Public Key Infrastructure",
+                                                "Cryptographic Configuration Analysis",
+                                                "Network Security Assessment",
+                                                "Security Risk Identification",
+                                                "Technical Documentation",
+                                                "Comparative Security Analysis"
+                                            ],
+                           "objectives":  [
+                                              "Evaluate HTTPS security using SSL Labs.",
+                                              "Interpret certificate information and trust.",
+                                              "Identify supported SSL and TLS versions.",
+                                              "Distinguish modern and legacy cipher suites.",
+                                              "Examine key exchange and Forward Secrecy.",
+                                              "Compare website security configurations.",
+                                              "Document findings and defensive recommendations."
+                                          ],
+                           "mitreAttack":  [
+
+                                           ],
+                           "methodology":  [
+                                               {
+                                                   "title":  "Review security ratings",
+                                                   "description":  "Examine recorded SSL Labs assessment summaries.",
+                                                   "result":  "Website A received a B rating. The original report recorded an A rating for Website B."
+                                               },
+                                               {
+                                                   "title":  "Inspect digital certificates",
+                                                   "description":  "Review certificate keys, signatures, validity, trust, and chain configuration.",
+                                                   "result":  "Website A presented a 384-bit EC certificate and Website B presented a 256-bit EC certificate."
+                                               },
+                                               {
+                                                   "title":  "Evaluate protocol support",
+                                                   "description":  "Compare supported SSL and TLS protocol versions.",
+                                                   "result":  "Both supported TLS 1.2 and TLS 1.3. Website A additionally supported TLS 1.0 and TLS 1.1."
+                                               },
+                                               {
+                                                   "title":  "Analyze cipher suites",
+                                                   "description":  "Distinguish modern authenticated encryption from legacy cipher suites.",
+                                                   "result":  "Both supported AES-GCM and ChaCha20-Poly1305 while retaining legacy CBC cipher suites."
+                                               },
+                                               {
+                                                   "title":  "Compare key exchange",
+                                                   "description":  "Review Forward Secrecy and hybrid post-quantum key exchange support.",
+                                                   "result":  "Both supported Forward Secrecy. Website B demonstrated X25519MLKEM768 support."
+                                               },
+                                               {
+                                                   "title":  "Review network endpoints",
+                                                   "description":  "Compare the IPv4 and IPv6 results documented in the academic report.",
+                                                   "result":  "The original report recorded A ratings for both assessed Website B endpoints."
+                                               },
+                                               {
+                                                   "title":  "Develop comparative conclusions",
+                                                   "description":  "Compare the recorded findings and identify defensive improvements.",
+                                                   "result":  "Website B demonstrated stronger TLS configuration within the scope of the assessment."
+                                               }
+                                           ],
+                           "findings":  [
+                                            {
+                                                "title":  "Incomplete certificate chain",
+                                                "description":  "SSL Labs reported an incomplete certificate chain for Website A, contributing to its B rating.",
+                                                "recommendation":  "Configure the required intermediate certificates and validate the complete chain."
+                                            },
+                                            {
+                                                "title":  "Deprecated TLS protocol support",
+                                                "description":  "Website A supported TLS 1.0 and TLS 1.1. Website B disabled both.",
+                                                "recommendation":  "Disable deprecated TLS protocols following compatibility review."
+                                            },
+                                            {
+                                                "title":  "Modern authenticated encryption",
+                                                "description":  "Both websites supported AES-GCM and ChaCha20-Poly1305.",
+                                                "recommendation":  "Prioritize modern authenticated encryption."
+                                            },
+                                            {
+                                                "title":  "Legacy CBC cipher suites",
+                                                "description":  "Both websites retained TLS 1.2 CBC cipher suites flagged as weak by SSL Labs.",
+                                                "recommendation":  "Review and remove unnecessary legacy cipher suites."
+                                            },
+                                            {
+                                                "title":  "Forward Secrecy",
+                                                "description":  "Both websites demonstrated Forward Secrecy support in their recorded cipher configurations.",
+                                                "recommendation":  "Maintain appropriately configured ephemeral key exchange."
+                                            },
+                                            {
+                                                "title":  "Hybrid post-quantum key exchange",
+                                                "description":  "Website B demonstrated X25519MLKEM768 support. Website A did not demonstrate post-quantum key exchange support.",
+                                                "recommendation":  "Evaluate hybrid key exchange during future cryptographic migration planning."
+                                            }
+                                        ],
+                           "outcomes":  [
+                                            "Compared HTTPS security configurations across two websites.",
+                                            "Documented historical SSL Labs assessment ratings.",
+                                            "Identified certificate chain and legacy protocol issues.",
+                                            "Compared modern and legacy cipher suites.",
+                                            "Examined Forward Secrecy and hybrid key exchange.",
+                                            "Developed defensive configuration recommendations."
+                                        ],
+                           "lessonsLearned":  [
+                                                  "HTTPS availability does not guarantee secure configuration.",
+                                                  "Certificate trust and certificate chain completeness are different considerations.",
+                                                  "Modern TLS versions can coexist with deprecated protocols.",
+                                                  "Security ratings require interpretation of underlying technical findings.",
+                                                  "Transport security assessments do not establish overall application security.",
+                                                  "Security conclusions should remain proportionate to available evidence."
+                                              ],
+                           "limitations":  [
+                                               "The findings represent historical observations recorded on December 2, 2026.",
+                                               "No current live assessment has been performed.",
+                                               "This exercise is not a comprehensive penetration test.",
+                                               "No exploitation or authenticated application testing is documented.",
+                                               "Target identities are omitted from the written portfolio summary.",
+                                               "Target authorization requires confirmation.",
+                                               "Standalone Website B rating screenshots remain pending.",
+                                               "Evidence images require sanitization before publication."
+                                           ],
+                           "references":  [
+                                              {
+                                                  "title":  "SSL Server Test",
+                                                  "publisher":  "Qualys SSL Labs",
+                                                  "url":  "https://www.ssllabs.com/ssltest/"
+                                              },
+                                              {
+                                                  "title":  "SSL Labs",
+                                                  "publisher":  "Qualys",
+                                                  "url":  "https://www.ssllabs.com/"
+                                              },
+                                              {
+                                                  "title":  "06 Laboratory Exercise 1",
+                                                  "publisher":  "STI College Pasay-EDSA",
+                                                  "url":  ""
+                                              }
+                                          ],
+                           "evidence":  [
+                                            {
+                                                "id":  "TLS-E01",
+                                                "title":  "Website A - Security Rating",
+                                                "description":  "B rating, incomplete certificate chain, and legacy TLS warnings.",
+                                                "type":  "image",
+                                                "src":  "/images/cybersecurity/https-tls-assessment/site-a-rating.webp",
+                                                "alt":  "SSL Labs B rating and configuration warnings."
+                                            },
+                                            {
+                                                "id":  "TLS-E02",
+                                                "title":  "Website A - Digital Certificate",
+                                                "description":  "384-bit EC certificate and signature configuration.",
+                                                "type":  "image",
+                                                "src":  "/images/cybersecurity/https-tls-assessment/site-a-certificate.webp",
+                                                "alt":  "Website A elliptic curve certificate information."
+                                            },
+                                            {
+                                                "id":  "TLS-E03",
+                                                "title":  "Website A - Protocol Support",
+                                                "description":  "TLS 1.0 through TLS 1.3 support.",
+                                                "type":  "image",
+                                                "src":  "/images/cybersecurity/https-tls-assessment/site-a-protocols.webp",
+                                                "alt":  "Website A TLS protocol support."
+                                            },
+                                            {
+                                                "id":  "TLS-E04",
+                                                "title":  "Website A - Cipher Suites",
+                                                "description":  "Modern encryption and legacy CBC cipher suites.",
+                                                "type":  "image",
+                                                "src":  "/images/cybersecurity/https-tls-assessment/site-a-ciphers.webp",
+                                                "alt":  "Website A cipher suite configuration."
+                                            },
+                                            {
+                                                "id":  "TLS-E05",
+                                                "title":  "Website B - Digital Certificate",
+                                                "description":  "256-bit EC certificate configuration.",
+                                                "type":  "image",
+                                                "src":  "/images/cybersecurity/https-tls-assessment/site-b-certificate.webp",
+                                                "alt":  "Website B elliptic curve certificate information."
+                                            },
+                                            {
+                                                "id":  "TLS-E06",
+                                                "title":  "Website B - Protocol Support",
+                                                "description":  "TLS 1.2 and TLS 1.3 enabled with legacy versions disabled.",
+                                                "type":  "image",
+                                                "src":  "/images/cybersecurity/https-tls-assessment/site-b-protocols.webp",
+                                                "alt":  "Website B modern TLS protocol configuration."
+                                            },
+                                            {
+                                                "id":  "TLS-E07",
+                                                "title":  "Website B - Cipher Suites",
+                                                "description":  "Modern encryption, hybrid post-quantum key exchange, and remaining legacy cipher suites.",
+                                                "type":  "image",
+                                                "src":  "/images/cybersecurity/https-tls-assessment/site-b-ciphers.webp",
+                                                "alt":  "Website B cipher suite and key exchange configuration."
+                                            }
+                                        ],
+                           "media":  {
+                                         "cover":  "/images/cybersecurity/https-tls-assessment/site-a-rating.webp",
+                                         "thumbnail":  "/images/cybersecurity/https-tls-assessment/site-a-rating.webp",
+                                         "gallery":  [
+                                                         "/images/cybersecurity/https-tls-assessment/site-a-rating.webp",
+                                                         "/images/cybersecurity/https-tls-assessment/site-a-certificate.webp",
+                                                         "/images/cybersecurity/https-tls-assessment/site-a-protocols.webp",
+                                                         "/images/cybersecurity/https-tls-assessment/site-a-ciphers.webp",
+                                                         "/images/cybersecurity/https-tls-assessment/site-b-certificate.webp",
+                                                         "/images/cybersecurity/https-tls-assessment/site-b-protocols.webp",
+                                                         "/images/cybersecurity/https-tls-assessment/site-b-ciphers.webp"
+                                                     ]
+                                     },
+                           "links":  {
+                                         "repository":  "",
+                                         "report":  "",
+                                         "external":  ""
+                                     },
+                           "caseStudy":  {
+                                             "enabled":  true,
+                                             "executiveSummary":  "This academic assessment compared the HTTPS security configurations of two websites using Qualys SSL Labs. Website A received a B rating, while Website B received an A rating according to the original report. The comparison identified differences in certificate configuration, protocol support, cipher suites, and key exchange.",
+                                             "background":  "Transport Layer Security provides encryption, authentication, and integrity protection for communications. This exercise applies academic cybersecurity concepts to externally observable HTTPS configurations.",
+                                             "scope":  "Historical SSL Labs results documented in the original college submission. No comprehensive penetration testing or application exploitation is claimed.",
+                                             "procedure":  [
+
+                                                           ],
+                                             "analysis":  "Website A received a B rating with warnings concerning its incomplete certificate chain and deprecated TLS versions. Website B demonstrated stronger protocol configuration and hybrid post-quantum key exchange. Both retained legacy CBC cipher suites. These results illustrate the importance of interpreting technical findings alongside scanner ratings.",
+                                             "recommendations":  [
+                                                                     "Disable deprecated TLS versions where compatibility permits.",
+                                                                     "Configure complete certificate chains.",
+                                                                     "Prioritize modern authenticated encryption.",
+                                                                     "Review and remove unnecessary legacy cipher suites.",
+                                                                     "Maintain Forward Secrecy.",
+                                                                     "Review IPv4 and IPv6 configuration consistency.",
+                                                                     "Conduct periodic authorized security assessments."
+                                                                 ],
+                                             "conclusion":  "HTTPS security depends on certificate configuration, protocol selection, cipher suites, and key exchange. The exercise demonstrates foundational transport security assessment and evidence-based defensive analysis."
+                                         },
+                           "publicationReview":  {
+                                                     "accuracyReviewed":  false,
+                                                     "evidenceReviewed":  false,
+                                                     "sensitiveInformationRemoved":  false,
+                                                     "authorizationConfirmed":  false,
+                                                     "sourcesAttributed":  true,
+                                                     "approvedForPublication":  false,
+                                                     "reviewedDate":  null
+                                                 }
+                       }
+                   ],
+    "homeLab":  {
+                    "enabled":  true,
+                    "published":  false,
+                    "title":  "Personal Cybersecurity Home Lab",
+                    "description":  "An intended isolated learning environment for practicing defensive cybersecurity, system administration, monitoring, and security investigations.",
+                    "status":  "planned",
+                    "host":  {
+                                 "operatingSystem":  "Windows",
+                                 "virtualizationPlatform":  "",
+                                 "processor":  "",
+                                 "memoryGB":  null,
+                                 "storageGB":  null
+                             },
+                    "systems":  [
+                                    {
+                                        "id":  "windows-endpoint",
+                                        "name":  "Windows Endpoint",
+                                        "operatingSystem":  "Windows 11",
+                                        "role":  "Endpoint Monitoring",
+                                        "status":  "planned",
+                                        "tools":  [
+                                                      "Sysmon",
+                                                      "Event Viewer",
+                                                      "PowerShell"
+                                                  ]
+                                    },
+                                    {
+                                        "id":  "windows-server",
+                                        "name":  "Windows Server",
+                                        "operatingSystem":  "Windows Server",
+                                        "role":  "Identity and Domain Services",
+                                        "status":  "planned",
+                                        "tools":  [
+                                                      "Active Directory",
+                                                      "Group Policy",
+                                                      "DNS"
+                                                  ]
+                                    },
+                                    {
+                                        "id":  "ubuntu-server",
+                                        "name":  "Ubuntu Server",
+                                        "operatingSystem":  "Ubuntu",
+                                        "role":  "Linux Administration",
+                                        "status":  "planned",
+                                        "tools":  [
+                                                      "Bash",
+                                                      "SSH",
+                                                      "System Logs"
+                                                  ]
+                                    },
+                                    {
+                                        "id":  "wazuh-server",
+                                        "name":  "Wazuh Platform",
+                                        "operatingSystem":  "Linux",
+                                        "role":  "Security Monitoring",
+                                        "status":  "planned",
+                                        "tools":  [
+                                                      "Wazuh"
+                                                  ]
+                                    },
+                                    {
+                                        "id":  "splunk-server",
+                                        "name":  "Splunk Platform",
+                                        "operatingSystem":  "To be determined",
+                                        "role":  "SIEM and Log Analysis",
+                                        "status":  "planned",
+                                        "tools":  [
+                                                      "Splunk",
+                                                      "Search Processing Language"
+                                                  ]
+                                    },
+                                    {
+                                        "id":  "kali-workstation",
+                                        "name":  "Security Testing Workstation",
+                                        "operatingSystem":  "Kali Linux",
+                                        "role":  "Authorized Security Testing",
+                                        "status":  "planned",
+                                        "tools":  [
+                                                      "Wireshark",
+                                                      "Nmap"
+                                                  ]
+                                    }
+                                ],
+                    "network":  {
+                                    "type":  "Isolated Virtual Network",
+                                    "configured":  false,
+                                    "segments":  [
+
+                                                 ],
+                                    "connections":  [
+
+                                                    ]
+                                },
+                    "securityPractices":  [
+                                              "Use only authorized systems and training environments.",
+                                              "Isolate security testing environments.",
+                                              "Avoid publishing credentials or sensitive information.",
+                                              "Maintain system snapshots and backups.",
+                                              "Document configuration and security changes.",
+                                              "Sanitize evidence before public publication."
+                                          ],
+                    "media":  {
+                                  "cover":  "",
+                                  "topology":  "",
+                                  "gallery":  [
+
+                                              ]
+                              },
+                    "documentation":  {
+                                          "enabled":  false,
+                                          "path":  ""
+                                      }
+                },
+    "journal":  {
+                    "enabled":  true,
+                    "title":  "Technical Journal",
+                    "description":  "Notes, technical explanations, and reflections from my ongoing cybersecurity learning.",
+                    "entries":  [
+
+                                ]
+                },
+    "publicationPolicy":  {
+                              "requireEvidenceForCompletedActivities":  true,
+                              "requireAuthorizedEnvironment":  true,
+                              "hideUnpublishedActivities":  true,
+                              "hideSensitiveInformation":  true,
+                              "requireSanitizedScreenshots":  true,
+                              "requireSourceAttribution":  true,
+                              "distinguishSimulatedIncidents":  true,
+                              "avoidUnverifiedClaims":  true,
+                              "requireAcademicAttribution":  true,
+                              "requirePersonalContributionDisclosure":  true,
+                              "requirePublicationReview":  true,
+                              "excludeStudentIdentifiers":  true,
+                              "excludeInstructorPersonalInformation":  true,
+                              "excludeConfidentialAssignments":  true,
+                              "distinguishAcademicAndProfessionalExperience":  true,
+                              "requirePermissionForRestrictedCourseMaterials":  true
+                          },
+    "display":  {
+                    "defaultFilter":  "all",
+                    "defaultSort":  "newest",
+                    "featuredLimit":  6,
+                    "itemsPerPage":  9,
+                    "showDifficulty":  true,
+                    "showStatus":  true,
+                    "showTools":  true,
+                    "showCompetencies":  true,
+                    "showCompletionDate":  true,
+                    "showEvidenceCount":  true,
+                    "enableSearch":  true,
+                    "enableCategoryFilter":  true,
+                    "enableTypeFilter":  true,
+                    "enableStatusFilter":  true,
+                    "showActivitySource":  true,
+                    "showAcademicMetadata":  true,
+                    "enableSourceFilter":  true,
+                    "showOriginalAcademicReport":  false
+                }
+}
