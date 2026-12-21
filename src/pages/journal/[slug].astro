@@ -1,0 +1,197 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection, render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+
+export async function getStaticPaths() {
+
+    const articles = await getCollection(
+        "articles",
+        ({ data }) => !data.draft
+    );
+
+    return articles.map(article => ({
+        params: { slug: article.id },
+        props: { article }
+    }));
+
+}
+
+interface Props {
+    article: CollectionEntry<"articles">;
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+
+const wordCount = (article.body || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .length;
+
+const readingTime = Math.max(
+    1,
+    Math.ceil(wordCount / 200)
+);
+---
+
+<BaseLayout>
+
+    <main class="content-container article-page">
+
+        <a href="/journal/" class="back-link">
+            ← Back to technical journal
+        </a>
+
+        <article>
+
+            <header class="article-header">
+
+                <span class="section-label">
+                    {article.data.category}
+                </span>
+
+                <h1>{article.data.title}</h1>
+
+                <p class="summary">
+                    {article.data.description}
+                </p>
+
+                <div class="metadata">
+
+                    <span>Rafix Bin Rene</span>
+
+                    <time datetime={article.data.date.toISOString()}>
+                        {article.data.date.toLocaleDateString(
+                            "en-US",
+                            {
+                                year: "numeric",
+                                month: "long",
+                                day: "numeric",
+                                timeZone: "UTC"
+                            }
+                        )}
+                    </time>
+
+                    <span>{readingTime} min read</span>
+
+                </div>
+
+            </header>
+
+            {article.data.cover && (
+                <img
+                    class="article-cover"
+                    src={article.data.cover}
+                    alt={article.data.title}
+                />
+            )}
+
+            <div class="article-content">
+                <Content />
+            </div>
+
+        </article>
+
+    </main>
+
+</BaseLayout>
+
+<style>
+
+    .article-page {
+        max-width: 900px;
+        padding-block: 70px;
+        min-height: 100vh;
+    }
+
+    .back-link {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+    }
+
+    .article-header {
+        margin-top: 38px;
+        padding-bottom: 32px;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    h1 {
+        font-family: var(--font-heading);
+        font-size: clamp(32px, 5vw, 62px);
+        line-height: 1.15;
+        color: var(--color-text-primary);
+    }
+
+    .summary {
+        margin-top: 22px;
+        font-size: 17px;
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+    }
+
+    .metadata {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 24px;
+        font-size: 12px;
+        color: var(--color-text-secondary);
+    }
+
+    .article-cover {
+        width: 100%;
+        margin-top: 28px;
+        border-radius: 16px;
+    }
+
+    .article-content {
+        margin-top: 36px;
+        font-size: 15px;
+        line-height: 1.9;
+        color: var(--color-text-primary);
+    }
+
+    .article-content :global(h2) {
+        font-family: var(--font-heading);
+        font-size: 26px;
+        margin-block: 36px 16px;
+    }
+
+    .article-content :global(h3) {
+        font-size: 20px;
+        margin-block: 26px 12px;
+    }
+
+    .article-content :global(p) {
+        margin-bottom: 18px;
+    }
+
+    .article-content :global(ul),
+    .article-content :global(ol) {
+        padding-left: 24px;
+        margin-bottom: 22px;
+    }
+
+    .article-content :global(a) {
+        color: inherit;
+        text-decoration: underline;
+    }
+
+    .article-content :global(pre) {
+        padding: 18px;
+        border-radius: 10px;
+        overflow-x: auto;
+        margin-block: 24px;
+        font-size: 13px;
+    }
+
+    .article-content :global(img) {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+        margin-block: 24px;
+    }
+
+</style>

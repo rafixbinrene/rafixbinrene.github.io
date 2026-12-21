@@ -1,0 +1,120 @@
+---
+import { getCollection } from "astro:content";
+
+const articles = (
+    await getCollection(
+        "articles",
+        ({ data }) => !data.draft
+    )
+)
+    .sort((a, b) =>
+        b.data.date.getTime() - a.data.date.getTime()
+    )
+    .slice(0, 3);
+---
+
+<section id="journal" class="section content-container">
+
+    <div data-reveal>
+
+        <span class="section-label">
+            07 / Technical Journal
+        </span>
+
+        <h2 class="section-title">
+            Learning in public.
+        </h2>
+
+        <p class="section-description">
+            Documenting practical lessons, technical investigations,
+            and my continuous development in cybersecurity.
+        </p>
+
+    </div>
+
+    <div class="journal-grid">
+
+        {articles.map(article => (
+
+            <article class="journal-card" data-reveal>
+
+                <span class="category">
+                    {article.data.category}
+                </span>
+
+                <h3>{article.data.title}</h3>
+
+                <p>{article.data.description}</p>
+
+                <a href={`/journal/${article.id}/`}>
+                    Read article ↗
+                </a>
+
+            </article>
+
+        ))}
+
+    </div>
+
+    <a href="/journal/" class="btn btn-outline journal-button">
+        Explore technical journal ↗
+    </a>
+
+</section>
+
+<style>
+
+    .section {
+        border-top: 1px solid var(--color-border);
+        scroll-margin-top: 120px;
+    }
+
+    .journal-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+        gap: 18px;
+        margin-block: 32px;
+    }
+
+    .journal-card {
+        padding: 26px;
+        border: 1px solid var(--color-border);
+        border-radius: 18px;
+        background: color-mix(
+            in srgb,
+            var(--color-text-primary) 3%,
+            transparent
+        );
+    }
+
+    .category {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--color-text-secondary);
+    }
+
+    .journal-card h3 {
+        font-size: 21px;
+        margin-top: 14px;
+        color: var(--color-text-primary);
+    }
+
+    .journal-card p {
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+        margin-block: 16px 20px;
+    }
+
+    .journal-card a {
+        font-size: 13px;
+        color: var(--color-text-primary);
+    }
+
+    .journal-button {
+        display: inline-flex;
+    }
+
+</style>

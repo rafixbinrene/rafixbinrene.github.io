@@ -2,7 +2,7 @@
     "section":  {
                     "enabled":  true,
                     "id":  "cybersecurity",
-                    "eyebrow":  "Defensive Cybersecurity",
+                    "eyebrow": "02 / Defensive Cybersecurity",
                     "heading":  "Learning to defend.",
                     "description":  "Documenting my development in cybersecurity through academic coursework, practical security assessments, technical research, and continuous hands-on learning.",
                     "careerFocus":  "Security Operations and Defensive Cybersecurity",
@@ -644,7 +644,7 @@
                            "status":  "completed",
                            "difficulty":  "beginner",
                            "featured":  true,
-                           "published":  true,
+                           "published":  false,
                            "order":  4,
                            "academic":  {
                                             "enabled":  true,

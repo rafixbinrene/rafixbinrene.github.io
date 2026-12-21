@@ -1,0 +1,354 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const articles = (
+    await getCollection(
+        "articles",
+        ({ data }) => !data.draft
+    )
+).sort(
+    (a, b) =>
+        b.data.date.getTime() - a.data.date.getTime()
+);
+
+const categories = [
+    ...new Set(articles.map(article => article.data.category))
+];
+---
+
+<BaseLayout>
+
+    <main class="journal-page content-container">
+
+        <a class="back-link" href="/">
+            ← Back to portfolio
+        </a>
+
+        <header class="journal-header">
+
+            <span class="section-label">
+                Technical Journal
+            </span>
+
+            <h1>Learning in public.</h1>
+
+            <p>
+                Practical investigations, technical discoveries,
+                and lessons from my cybersecurity journey.
+            </p>
+
+        </header>
+
+        <div class="journal-controls">
+
+            <input
+                type="search"
+                id="journal-search"
+                placeholder="Search articles, tools, and topics..."
+                aria-label="Search journal articles"
+            />
+
+            <select
+                id="journal-category"
+                aria-label="Filter by category"
+            >
+                <option value="">All categories</option>
+
+                {categories.map(category => (
+                    <option value={category}>
+                        {category}
+                    </option>
+                ))}
+            </select>
+
+        </div>
+
+        <p id="journal-count" aria-live="polite">
+            {articles.length} articles
+        </p>
+
+        <div class="articles-grid">
+
+            {articles.map(article => (
+
+                <article
+                    class="article-card"
+                    data-article
+                    data-category={article.data.category}
+                    data-search={[
+                        article.data.title,
+                        article.data.description,
+                        article.data.category,
+                        ...article.data.tags
+                    ].join(" ").toLowerCase()}
+                >
+
+                    <span class="article-category">
+                        {article.data.category}
+                    </span>
+
+                    <h2>
+                        <a href={`/journal/${article.id}/`}>
+                            {article.data.title}
+                        </a>
+                    </h2>
+
+                    <p>{article.data.description}</p>
+
+                    <div class="tags">
+
+                        {article.data.tags.map(tag => (
+                            <span>{tag}</span>
+                        ))}
+
+                    </div>
+
+                    <div class="article-footer">
+
+                        <time datetime={article.data.date.toISOString()}>
+                            {article.data.date.toLocaleDateString(
+                                "en-US",
+                                {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric",
+                                    timeZone: "UTC"
+                                }
+                            )}
+                        </time>
+
+                        <a href={`/journal/${article.id}/`}>
+                            Read article ↗
+                        </a>
+
+                    </div>
+
+                </article>
+
+            ))}
+
+        </div>
+
+        <p id="empty-state" hidden>
+            No articles match your search.
+        </p>
+
+    </main>
+
+</BaseLayout>
+
+<script>
+
+    const search = document.querySelector<HTMLInputElement>(
+        "#journal-search"
+    );
+
+    const category = document.querySelector<HTMLSelectElement>(
+        "#journal-category"
+    );
+
+    const cards = document.querySelectorAll<HTMLElement>(
+        "[data-article]"
+    );
+
+    const count = document.getElementById("journal-count");
+    const emptyState = document.getElementById("empty-state");
+
+    function filterArticles() {
+
+        const query = search?.value.trim().toLowerCase() || "";
+        const selected = category?.value || "";
+
+        let visible = 0;
+
+        cards.forEach(card => {
+
+            const matchesSearch =
+                (card.dataset.search || "").includes(query);
+
+            const matchesCategory =
+                !selected || card.dataset.category === selected;
+
+            const show = matchesSearch && matchesCategory;
+
+            card.hidden = !show;
+
+            if (show) visible++;
+
+        });
+
+        if (count) {
+            count.textContent =
+                `${visible} article${visible === 1 ? "" : "s"}`;
+        }
+
+        if (emptyState) {
+            emptyState.hidden = visible !== 0;
+        }
+
+    }
+
+    search?.addEventListener("input", filterArticles);
+    category?.addEventListener("change", filterArticles);
+
+</script>
+
+<style>
+
+    .journal-page {
+        padding-block: 80px;
+        min-height: 100vh;
+    }
+
+    .back-link {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+    }
+
+    .journal-header {
+        margin-block: 44px;
+    }
+
+    .journal-header h1 {
+        font-family: var(--font-heading);
+        font-size: clamp(40px, 7vw, 78px);
+        line-height: 1.1;
+        color: var(--color-text-primary);
+    }
+
+    .journal-header p {
+        max-width: 680px;
+        color: var(--color-text-secondary);
+        line-height: 1.8;
+        margin-top: 20px;
+    }
+
+    .journal-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    input,
+    select {
+        padding: 14px 18px;
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--color-text-primary);
+        font: inherit;
+        font-size: 13px;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    select option {
+        color: #171717;
+        background: #ffffff;
+    }
+
+    #journal-count,
+    #empty-state {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        margin-bottom: 18px;
+    }
+
+    .articles-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .article-card {
+        display: flex;
+        flex-direction: column;
+        padding: 26px;
+        border: 1px solid var(--color-border);
+        border-radius: 18px;
+
+        background: color-mix(
+            in srgb,
+            var(--color-text-primary) 3%,
+            transparent
+        );
+    }
+
+    .article-card[hidden] {
+        display: none;
+    }
+
+    .article-category {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--color-text-secondary);
+    }
+
+    .article-card h2 {
+        font-size: 22px;
+        line-height: 1.5;
+        margin-top: 14px;
+        color: var(--color-text-primary);
+    }
+
+    .article-card p {
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+        margin-top: 14px;
+    }
+
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-block: 20px;
+    }
+
+    .tags span {
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-size: 10px;
+        color: var(--color-text-secondary);
+    }
+
+    .article-footer {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 1px solid var(--color-border);
+        font-size: 12px;
+        color: var(--color-text-secondary);
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 650px) {
+
+        .articles-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .journal-controls {
+            flex-direction: column;
+        }
+
+        .journal-page {
+            padding-block: 40px;
+        }
+
+    }
+
+</style>
