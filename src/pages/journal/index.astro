@@ -1,4 +1,9 @@
 ---
+/* ==========================================
+   RBR PROFESSIONAL PORTFOLIO
+   Technical Journal Directory
+   ========================================== */
+
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 
@@ -13,17 +18,26 @@ const articles = (
 );
 
 const categories = [
-    ...new Set(articles.map(article => article.data.category))
+    ...new Set(
+        articles.map(article => article.data.category)
+    )
 ];
 ---
 
-<BaseLayout>
+<BaseLayout
+    title="Technical Journal"
+    description="Technical articles, cybersecurity learning, practical investigations, and software development insights by Rafix Bin Rene."
+>
 
-    <main class="journal-page content-container">
+    <div class="journal-page content-container">
+
+        <!-- BACK NAVIGATION -->
 
         <a class="back-link" href="/">
             ← Back to portfolio
         </a>
+
+        <!-- JOURNAL HEADER -->
 
         <header class="journal-header">
 
@@ -40,6 +54,8 @@ const categories = [
 
         </header>
 
+        <!-- SEARCH AND CATEGORY FILTER -->
+
         <div class="journal-controls">
 
             <input
@@ -53,20 +69,32 @@ const categories = [
                 id="journal-category"
                 aria-label="Filter by category"
             >
-                <option value="">All categories</option>
+
+                <option value="">
+                    All categories
+                </option>
 
                 {categories.map(category => (
                     <option value={category}>
                         {category}
                     </option>
                 ))}
+
             </select>
 
         </div>
 
-        <p id="journal-count" aria-live="polite">
-            {articles.length} articles
+        <!-- ARTICLE COUNT -->
+
+        <p
+            id="journal-count"
+            aria-live="polite"
+        >
+            {articles.length}
+            {articles.length === 1 ? " article" : " articles"}
         </p>
+
+        <!-- ARTICLE GALLERY -->
 
         <div class="articles-grid">
 
@@ -89,12 +117,16 @@ const categories = [
                     </span>
 
                     <h2>
+
                         <a href={`/journal/${article.id}/`}>
                             {article.data.title}
                         </a>
+
                     </h2>
 
-                    <p>{article.data.description}</p>
+                    <p>
+                        {article.data.description}
+                    </p>
 
                     <div class="tags">
 
@@ -106,7 +138,9 @@ const categories = [
 
                     <div class="article-footer">
 
-                        <time datetime={article.data.date.toISOString()}>
+                        <time
+                            datetime={article.data.date.toISOString()}
+                        >
                             {article.data.date.toLocaleDateString(
                                 "en-US",
                                 {
@@ -130,15 +164,24 @@ const categories = [
 
         </div>
 
-        <p id="empty-state" hidden>
+        <!-- EMPTY SEARCH STATE -->
+
+        <p
+            id="empty-state"
+            hidden={articles.length > 0}
+        >
             No articles match your search.
         </p>
 
-    </main>
+    </div>
 
 </BaseLayout>
 
 <script>
+
+    /* ======================================
+       JOURNAL SEARCH AND FILTERING
+       ====================================== */
 
     const search = document.querySelector<HTMLInputElement>(
         "#journal-search"
@@ -152,13 +195,21 @@ const categories = [
         "[data-article]"
     );
 
-    const count = document.getElementById("journal-count");
-    const emptyState = document.getElementById("empty-state");
+    const count = document.getElementById(
+        "journal-count"
+    );
+
+    const emptyState = document.getElementById(
+        "empty-state"
+    );
 
     function filterArticles() {
 
-        const query = search?.value.trim().toLowerCase() || "";
-        const selected = category?.value || "";
+        const query =
+            search?.value.trim().toLowerCase() || "";
+
+        const selected =
+            category?.value || "";
 
         let visible = 0;
 
@@ -168,33 +219,55 @@ const categories = [
                 (card.dataset.search || "").includes(query);
 
             const matchesCategory =
-                !selected || card.dataset.category === selected;
+                !selected ||
+                card.dataset.category === selected;
 
-            const show = matchesSearch && matchesCategory;
+            const show =
+                matchesSearch && matchesCategory;
 
             card.hidden = !show;
 
-            if (show) visible++;
+            if (show) {
+                visible++;
+            }
 
         });
 
         if (count) {
+
             count.textContent =
                 `${visible} article${visible === 1 ? "" : "s"}`;
+
         }
 
         if (emptyState) {
-            emptyState.hidden = visible !== 0;
+
+            emptyState.hidden =
+                visible !== 0;
+
         }
 
     }
 
-    search?.addEventListener("input", filterArticles);
-    category?.addEventListener("change", filterArticles);
+    search?.addEventListener(
+        "input",
+        filterArticles
+    );
+
+    category?.addEventListener(
+        "change",
+        filterArticles
+    );
+
+    filterArticles();
 
 </script>
 
 <style>
+
+    /* ======================================
+       JOURNAL PAGE
+       ====================================== */
 
     .journal-page {
         padding-block: 80px;
@@ -224,6 +297,10 @@ const categories = [
         margin-top: 20px;
     }
 
+    /* ======================================
+       SEARCH AND FILTERS
+       ====================================== */
+
     .journal-controls {
         display: flex;
         flex-wrap: wrap;
@@ -234,10 +311,13 @@ const categories = [
     input,
     select {
         padding: 14px 18px;
+
         border: 1px solid var(--color-border);
         border-radius: 10px;
+
         background: transparent;
         color: var(--color-text-primary);
+
         font: inherit;
         font-size: 13px;
     }
@@ -252,12 +332,23 @@ const categories = [
         background: #ffffff;
     }
 
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+        outline: 2px solid var(--color-text-primary);
+        outline-offset: 4px;
+    }
+
     #journal-count,
     #empty-state {
         font-size: 13px;
         color: var(--color-text-secondary);
         margin-bottom: 18px;
     }
+
+    /* ======================================
+       ARTICLE CARDS
+       ====================================== */
 
     .articles-grid {
         display: grid;
@@ -268,7 +359,9 @@ const categories = [
     .article-card {
         display: flex;
         flex-direction: column;
+
         padding: 26px;
+
         border: 1px solid var(--color-border);
         border-radius: 18px;
 
@@ -277,10 +370,28 @@ const categories = [
             var(--color-text-primary) 3%,
             transparent
         );
+
+        transition:
+            transform 250ms ease,
+            border-color 250ms ease;
     }
 
     .article-card[hidden] {
         display: none;
+    }
+
+    @media (hover: hover) {
+
+        .article-card:hover {
+            transform: translateY(-3px);
+
+            border-color: color-mix(
+                in srgb,
+                var(--color-text-primary) 30%,
+                transparent
+            );
+        }
+
     }
 
     .article-category {
@@ -304,6 +415,10 @@ const categories = [
         margin-top: 14px;
     }
 
+    /* ======================================
+       ARTICLE TAGS
+       ====================================== */
+
     .tags {
         display: flex;
         flex-wrap: wrap;
@@ -314,19 +429,28 @@ const categories = [
     .tags span {
         border: 1px solid var(--color-border);
         border-radius: 6px;
+
         padding: 5px 8px;
+
         font-size: 10px;
         color: var(--color-text-secondary);
     }
+
+    /* ======================================
+       ARTICLE FOOTER
+       ====================================== */
 
     .article-footer {
         display: flex;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 12px;
+
         margin-top: auto;
         padding-top: 18px;
+
         border-top: 1px solid var(--color-border);
+
         font-size: 12px;
         color: var(--color-text-secondary);
     }
@@ -334,6 +458,10 @@ const categories = [
     a:hover {
         text-decoration: underline;
     }
+
+    /* ======================================
+       MOBILE RESPONSIVENESS
+       ====================================== */
 
     @media (max-width: 650px) {
 
@@ -349,6 +477,34 @@ const categories = [
             padding-block: 40px;
         }
 
+    }
+
+    /* ======================================
+       REDUCED MOTION ACCESSIBILITY
+       ====================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .article-card {
+            transition: none;
+        }
+
+        .article-card:hover {
+            transform: none;
+        }
+
+    }
+
+    :global(html[data-animations="false"])
+        .article-card {
+
+        transition: none;
+    }
+
+    :global(html[data-animations="false"])
+        .article-card:hover {
+
+        transform: none;
     }
 
 </style>

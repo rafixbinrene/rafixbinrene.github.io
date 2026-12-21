@@ -1,4 +1,3 @@
-
 ---
 /* ==========================================
    RBR PROFESSIONAL PORTFOLIO
@@ -10,36 +9,105 @@ import "../styles/animations.css";
 
 import profile from "../data/profile.json";
 
+/* ==========================================
+   PAGE METADATA
+   ========================================== */
+
 interface Props {
     title?: string;
     description?: string;
     image?: string;
+    imageAlt?: string;
     noindex?: boolean;
+    type?: "website" | "article";
 }
 
 const {
     title,
     description = profile.professional.description,
     image = profile.portrait.src,
+    imageAlt = profile.portrait.alt,
     noindex = false,
+    type = "website"
 } = Astro.props;
 
 const pageTitle = title
     ? `${title} | ${profile.identity.fullName}`
-    : `${profile.identity.fullName} | Portfolio`;
+    : `${profile.identity.fullName} | ${profile.professional.title}`;
+
+const siteURL = Astro.site
+    ?? new URL(profile.contact.website);
 
 const canonicalURL = new URL(
     Astro.url.pathname,
-    Astro.site ?? Astro.url
+    siteURL
 );
 
 const socialImage = new URL(
     image,
-    Astro.site ?? Astro.url
+    siteURL
 );
 
-const defaultTheme = profile.preferences.defaultTheme;
-const animationsEnabled = profile.preferences.enableAnimations;
+const isHomepage = Astro.url.pathname === "/";
+
+/* ==========================================
+   STRUCTURED DATA
+   ========================================== */
+
+const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+
+    "@id": new URL("/#person", siteURL).href,
+
+    name: profile.identity.fullName,
+
+    url: siteURL.href,
+
+    image: new URL(
+        profile.portrait.src,
+        siteURL
+    ).href,
+
+    description: profile.professional.description,
+
+    affiliation: {
+        "@type": "CollegeOrUniversity",
+        name: profile.education.institution
+    },
+
+    sameAs: [
+        profile.contact.github,
+        profile.contact.linkedin
+    ].filter(Boolean),
+
+    knowsLanguage: [
+        "Malay",
+        "English",
+        "Filipino",
+        "Indonesian"
+    ],
+
+    address: {
+        "@type": "PostalAddress",
+        addressLocality: profile.location.city,
+        addressCountry: profile.location.country
+    }
+};
+
+const structuredData = JSON.stringify(
+    personSchema
+).replace(/</g, "\\u003c");
+
+/* ==========================================
+   THEME PREFERENCES
+   ========================================== */
+
+const defaultTheme =
+    profile.preferences.defaultTheme;
+
+const animationsEnabled =
+    profile.preferences.enableAnimations;
 ---
 
 <!doctype html>
@@ -49,9 +117,10 @@ const animationsEnabled = profile.preferences.enableAnimations;
     data-theme={defaultTheme}
     data-animations={String(animationsEnabled)}
 >
+
     <head>
 
-        <!-- Essential Metadata -->
+        <!-- ESSENTIAL METADATA -->
 
         <meta charset="UTF-8" />
 
@@ -91,14 +160,14 @@ const animationsEnabled = profile.preferences.enableAnimations;
 
         <title>{pageTitle}</title>
 
-        <!-- Canonical URL -->
+        <!-- CANONICAL URL -->
 
         <link
             rel="canonical"
-            href={canonicalURL}
+            href={canonicalURL.href}
         />
 
-        <!-- Favicon -->
+        <!-- FAVICONS -->
 
         <link
             rel="icon"
@@ -106,11 +175,23 @@ const animationsEnabled = profile.preferences.enableAnimations;
             href="/favicon.svg"
         />
 
-        <!-- Open Graph Metadata -->
+        <link
+            rel="alternate icon"
+            href="/favicon.ico"
+        />
+
+        <!-- SITEMAP -->
+
+        <link
+            rel="sitemap"
+            href="/sitemap-index.xml"
+        />
+
+        <!-- OPEN GRAPH METADATA -->
 
         <meta
             property="og:type"
-            content="website"
+            content={type}
         />
 
         <meta
@@ -134,11 +215,21 @@ const animationsEnabled = profile.preferences.enableAnimations;
         />
 
         <meta
+            property="og:image:alt"
+            content={imageAlt}
+        />
+
+        <meta
             property="og:site_name"
             content={`${profile.identity.fullName} Portfolio`}
         />
 
-        <!-- Social Sharing Metadata -->
+        <meta
+            property="og:locale"
+            content="en_PH"
+        />
+
+        <!-- SOCIAL SHARING METADATA -->
 
         <meta
             name="twitter:card"
@@ -160,16 +251,33 @@ const animationsEnabled = profile.preferences.enableAnimations;
             content={socialImage.href}
         />
 
-        <!-- Theme Initialization -->
+        <meta
+            name="twitter:image:alt"
+            content={imageAlt}
+        />
+
+        <!-- PERSON STRUCTURED DATA -->
+
+        {isHomepage && !noindex && (
+            <script
+                type="application/ld+json"
+                set:html={structuredData}
+                is:inline
+            />
+        )}
+
+        <!-- THEME INITIALIZATION -->
 
         <script
             is:inline
             define:vars={{ defaultTheme }}
         >
             (() => {
+
                 let theme = defaultTheme;
 
                 try {
+
                     const savedTheme =
                         localStorage.getItem("rbr-theme");
 
@@ -179,6 +287,7 @@ const animationsEnabled = profile.preferences.enableAnimations;
                     ) {
                         theme = savedTheme;
                     }
+
                 } catch {
                     // Use default theme if storage is unavailable.
                 }
@@ -197,6 +306,7 @@ const animationsEnabled = profile.preferences.enableAnimations;
                         ? "#111318"
                         : "#dedfe1"
                 );
+
             })();
         </script>
 
@@ -206,7 +316,7 @@ const animationsEnabled = profile.preferences.enableAnimations;
 
     <body>
 
-        <!-- Accessibility Navigation -->
+        <!-- ACCESSIBILITY NAVIGATION -->
 
         <a
             href="#main-content"
@@ -215,29 +325,28 @@ const animationsEnabled = profile.preferences.enableAnimations;
             Skip to main content
         </a>
 
-        <!-- Shared Header -->
+        <!-- SHARED HEADER -->
 
         <slot name="header" />
 
-        <!-- Page Content -->
+        <!-- PAGE CONTENT -->
 
         <main id="main-content" tabindex="-1">
             <slot />
         </main>
 
-        <!-- Shared Footer -->
+        <!-- SHARED FOOTER -->
 
         <slot name="footer" />
 
-        <!-- ==================================
-             GLOBAL SCROLL REVEAL ENGINE
-             ================================== -->
+        <!-- GLOBAL SCROLL REVEAL ENGINE -->
 
         <script>
             import "../scripts/scroll-reveal";
         </script>
 
     </body>
+
 </html>
 
 <style is:global>
