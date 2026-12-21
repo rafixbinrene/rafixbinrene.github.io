@@ -1,0 +1,124 @@
+{
+    "categories": [
+        {
+            "id": "cybersecurity",
+            "title": "Cybersecurity",
+            "skills": [
+                {
+                    "name": "HTTPS & TLS Assessment",
+                    "level": "Practical experience"
+                },
+                {
+                    "name": "Security Operations",
+                    "level": "Learning"
+                },
+                {
+                    "name": "Incident Response",
+                    "level": "Learning"
+                },
+                {
+                    "name": "SIEM & Log Analysis",
+                    "level": "Learning"
+                }
+            ]
+        },
+        {
+            "id": "networking",
+            "title": "Networking",
+            "skills": [
+                {
+                    "name": "TCP/IP",
+                    "level": "Foundational knowledge"
+                },
+                {
+                    "name": "DNS & HTTP",
+                    "level": "Foundational knowledge"
+                },
+                {
+                    "name": "Network Security",
+                    "level": "Learning"
+                }
+            ]
+        },
+        {
+            "id": "development",
+            "title": "Software Development",
+            "skills": [
+                {
+                    "name": "PHP & Laravel",
+                    "level": "Project experience"
+                },
+                {
+                    "name": "HTML & CSS",
+                    "level": "Project experience"
+                },
+                {
+                    "name": "JavaScript",
+                    "level": "Project experience"
+                },
+                {
+                    "name": "Astro",
+                    "level": "Project experience"
+                }
+            ]
+        },
+        {
+            "id": "data",
+            "title": "Database Management",
+            "skills": [
+                {
+                    "name": "MySQL",
+                    "level": "Project experience"
+                },
+                {
+                    "name": "SQLite",
+                    "level": "Project experience"
+                },
+                {
+                    "name": "Database Design",
+                    "level": "Project experience"
+                }
+            ]
+        },
+        {
+            "id": "infrastructure",
+            "title": "Systems & Infrastructure",
+            "skills": [
+                {
+                    "name": "Windows",
+                    "level": "Practical experience"
+                },
+                {
+                    "name": "Linux",
+                    "level": "Learning"
+                },
+                {
+                    "name": "Active Directory",
+                    "level": "Learning"
+                },
+                {
+                    "name": "PowerShell",
+                    "level": "Learning"
+                }
+            ]
+        },
+        {
+            "id": "tools",
+            "title": "Development Tools",
+            "skills": [
+                {
+                    "name": "Git & GitHub",
+                    "level": "Practical experience"
+                },
+                {
+                    "name": "Visual Studio Code",
+                    "level": "Practical experience"
+                },
+                {
+                    "name": "Figma",
+                    "level": "Project experience"
+                }
+            ]
+        }
+    ]
+}

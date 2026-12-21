@@ -1,0 +1,360 @@
+---
+import skillsData from "../../data/skills.json";
+
+const levelLabels: Record<string, string> = {
+    "Practical experience": "Practical",
+    "Project experience": "Project-based",
+    "Foundational knowledge": "Foundational",
+    "Learning": "Learning"
+};
+
+const levelStyles: Record<string, string> = {
+    "Practical experience": "practical",
+    "Project experience": "project",
+    "Foundational knowledge": "foundational",
+    "Learning": "learning"
+};
+
+const categoryIcons: Record<string, string> = {
+    cybersecurity: "◇",
+    networking: "⌘",
+    development: "</>",
+    data: "▤",
+    infrastructure: "▣",
+    tools: "⌁"
+};
+
+const evidenceLinks: Record<string, string> = {
+    "HTTPS & TLS Assessment": "/cybersecurity/https-tls-assessment/",
+    "PHP & Laravel": "/projects/ns-beauty/",
+    "MySQL": "/projects/ns-beauty/",
+    "SQLite": "/projects/libris/"
+};
+---
+
+<section id="skills" class="section content-container">
+
+    <div data-reveal>
+
+        <span class="section-label">
+            03 / Technical Foundation
+        </span>
+
+        <h2 class="section-title">
+            Knowledge through practice.
+        </h2>
+
+        <p class="section-description">
+            Technical capabilities developed through
+            practical projects, structured learning,
+            and continuous improvement.
+        </p>
+
+    </div>
+
+    <div class="skills-grid">
+
+        {skillsData.categories.map((category, index) => (
+            <article
+                class="skill-card"
+                data-reveal
+                data-reveal-delay={index * 60}
+            >
+
+                <div class="card-header">
+
+                    <span
+                        class="category-icon"
+                        aria-hidden="true"
+                    >
+                        {categoryIcons[category.id] || "◇"}
+                    </span>
+
+                    <h3>{category.title}</h3>
+
+                </div>
+
+                <ul class="skill-list">
+
+                    {category.skills.map((skill) => (
+                        <li class="skill-item">
+
+                            {evidenceLinks[skill.name] ? (
+                                <a
+                                    class="skill-name evidence-link"
+                                    href={evidenceLinks[skill.name]}
+                                    aria-label={`${skill.name}: view related project`}
+                                >
+                                    {skill.name}
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            ) : (
+                                <span class="skill-name">
+                                    {skill.name}
+                                </span>
+                            )}
+
+                            <span
+                                class:list={[
+                                    "skill-badge",
+                                    levelStyles[skill.level]
+                                ]}
+                                title={skill.level}
+                            >
+                                {levelLabels[skill.level] || skill.level}
+                            </span>
+
+                        </li>
+                    ))}
+
+                </ul>
+
+            </article>
+        ))}
+
+    </div>
+
+    <p class="skills-note">
+        Experience levels reflect practical exposure,
+        completed projects, and ongoing learning.
+    </p>
+
+</section>
+
+<style>
+
+    .section {
+        border-top: 1px solid var(--color-border);
+        scroll-margin-top: 120px;
+    }
+
+    .section-description {
+        max-width: 720px;
+        line-height: 1.9;
+    }
+
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 40px;
+    }
+
+    .skill-card {
+        position: relative;
+        min-width: 0;
+        padding: 24px;
+        overflow: hidden;
+
+        border: 1px solid var(--color-border);
+        border-radius: 20px;
+
+        background: color-mix(
+            in srgb,
+            var(--color-text-primary) 3%,
+            transparent
+        );
+
+        backdrop-filter: blur(12px);
+
+        transition:
+            transform 300ms ease,
+            border-color 300ms ease,
+            background 300ms ease,
+            box-shadow 300ms ease;
+    }
+
+    @media (hover: hover) {
+
+        .skill-card:hover {
+            transform: translateY(-4px);
+
+            border-color: color-mix(
+                in srgb,
+                var(--color-text-primary) 30%,
+                transparent
+            );
+
+            background: color-mix(
+                in srgb,
+                var(--color-text-primary) 5%,
+                transparent
+            );
+
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+        }
+
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        padding-bottom: 18px;
+        margin-bottom: 8px;
+
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .category-icon {
+        display: grid;
+        place-items: center;
+
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+
+        background: color-mix(
+            in srgb,
+            var(--color-text-primary) 5%,
+            transparent
+        );
+
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--color-text-primary);
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--color-text-primary);
+    }
+
+    .skill-list {
+        display: flex;
+        flex-direction: column;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .skill-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+
+        min-height: 48px;
+        padding-block: 10px;
+    }
+
+    .skill-item + .skill-item {
+        border-top: 1px solid color-mix(
+            in srgb,
+            var(--color-border) 55%,
+            transparent
+        );
+    }
+
+    .skill-name {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--color-text-primary);
+    }
+
+    .evidence-link {
+        text-decoration: none;
+        transition: opacity 200ms ease;
+    }
+
+    .evidence-link:hover {
+        opacity: 0.7;
+        text-decoration: underline;
+    }
+
+    .evidence-link span {
+        font-size: 10px;
+        color: var(--color-text-secondary);
+    }
+
+    .skill-badge {
+        flex-shrink: 0;
+
+        padding: 5px 8px;
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+
+        font-family: var(--font-mono);
+        font-size: 9px;
+        white-space: nowrap;
+
+        color: var(--color-text-primary);
+    }
+
+    .skill-badge.practical {
+        border-color: rgba(34, 197, 94, 0.35);
+        background: rgba(34, 197, 94, 0.07);
+    }
+
+    .skill-badge.project {
+        border-color: rgba(59, 130, 246, 0.35);
+        background: rgba(59, 130, 246, 0.07);
+    }
+
+    .skill-badge.foundational {
+        border-color: rgba(245, 158, 11, 0.35);
+        background: rgba(245, 158, 11, 0.07);
+    }
+
+    .skill-badge.learning {
+        color: var(--color-text-secondary);
+    }
+
+    .skills-note {
+        margin-top: 24px;
+        font-size: 12px;
+        line-height: 1.7;
+        color: var(--color-text-secondary);
+    }
+
+    @media (max-width: 1100px) {
+
+        .skills-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 650px) {
+
+        .skills-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .skill-card {
+            padding: 20px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .skill-card,
+        .evidence-link {
+            transition: none !important;
+        }
+
+        .skill-card:hover {
+            transform: none;
+        }
+
+    }
+
+    :global(html[data-animations="false"]) .skill-card {
+        transition: none !important;
+    }
+
+    :global(html[data-animations="false"]) .skill-card:hover {
+        transform: none;
+    }
+
+</style>
