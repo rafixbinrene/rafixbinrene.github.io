@@ -644,7 +644,7 @@
                            "status":  "completed",
                            "difficulty":  "beginner",
                            "featured":  true,
-                           "published":  false,
+                           "published":  true,
                            "order":  4,
                            "academic":  {
                                             "enabled":  true,
