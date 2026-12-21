@@ -1,0 +1,54 @@
+{
+    "heading": "Beyond the technology.",
+    "headline": "Curiosity. Adaptability. Purpose.",
+    "biography": [
+        "Growing up in Malaysia and pursuing higher education in the Philippines has shaped how I communicate, adapt, and approach challenges.",
+        "I am an Information Technology student developing my foundations in cybersecurity and software development, driven by a genuine interest in understanding how technology works and how it can be secured.",
+        "Through academic projects, leadership responsibilities, and customer-facing work experience, I have learned the importance of accountability, collaboration, and continuous improvement.",
+        "My current goal is to begin a career in security operations while developing the technical judgment and practical experience needed to become a dependable cybersecurity professional."
+    ],
+    "languages": [
+        {
+            "name": "Bahasa Malaysia",
+            "proficiency": "Native language"
+        },
+        {
+            "name": "English",
+            "proficiency": "Professional communication"
+        },
+        {
+            "name": "Filipino",
+            "proficiency": "Conversational communication"
+        },
+        {
+            "name": "Bahasa Indonesia",
+            "proficiency": "Conversational communication"
+        }
+    ],
+    "strengths": [
+        {
+            "title": "Cross-cultural Communication",
+            "description": "Communicating with people from different linguistic and cultural backgrounds."
+        },
+        {
+            "title": "Collaborative Leadership",
+            "description": "Coordinating responsibilities and supporting team members toward shared objectives."
+        },
+        {
+            "title": "Analytical Thinking",
+            "description": "Breaking down technical problems and approaching solutions systematically."
+        },
+        {
+            "title": "Adaptability",
+            "description": "Adjusting to unfamiliar environments, technologies, and responsibilities."
+        },
+        {
+            "title": "Accountability",
+            "description": "Taking ownership of assigned responsibilities and learning from mistakes."
+        },
+        {
+            "title": "Continuous Learning",
+            "description": "Developing knowledge through independent study, practical exercises, and reflection."
+        }
+    ]
+}

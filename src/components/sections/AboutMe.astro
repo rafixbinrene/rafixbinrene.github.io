@@ -1,0 +1,382 @@
+---
+import about from "../../data/about.json";
+import profile from "../../data/profile.json";
+---
+
+<section id="about" class="section content-container">
+
+    <div data-reveal>
+
+        <span class="section-label">
+            04 / About Me
+        </span>
+
+        <h2 class="section-title">
+            {about.heading}
+        </h2>
+
+    </div>
+
+    <div class="about-grid">
+
+        <div class="biography" data-reveal>
+
+            <h3>{about.headline}</h3>
+
+            {about.biography.map((paragraph) => (
+                <p>{paragraph}</p>
+            ))}
+
+        </div>
+
+        <aside
+            class="profile-card glass-card"
+            data-reveal
+            data-reveal-delay="150"
+        >
+
+            <div class="profile-item">
+
+                <span class="item-label">
+                    Education
+                </span>
+
+                <h4>{profile.education.shortDegree}</h4>
+
+                <p>{profile.education.institution}</p>
+
+                <p>{profile.education.status}</p>
+
+            </div>
+
+            <div class="profile-item">
+
+                <span class="item-label">
+                    Expected graduation
+                </span>
+
+                <h4>{profile.education.expectedGraduation}</h4>
+
+            </div>
+
+            <div class="profile-item">
+
+                <span class="item-label">
+                    Based in
+                </span>
+
+                <h4>
+                    {profile.location.city},
+                    {profile.location.country}
+                </h4>
+
+            </div>
+
+            <div class="profile-item">
+
+                <span class="item-label">
+                    Career focus
+                </span>
+
+                <h4>
+                    Security Operations
+                </h4>
+
+                <p>
+                    Defensive Cybersecurity
+                </p>
+
+            </div>
+
+            {profile.availability.available && (
+
+                <div class="availability">
+
+                    <span class="status-dot"></span>
+
+                    <span>
+                        {profile.availability.label}
+                    </span>
+
+                </div>
+
+            )}
+
+        </aside>
+
+    </div>
+
+    <!-- LANGUAGE PROFICIENCY -->
+
+    <div class="subsection" data-reveal>
+
+        <span class="item-label">
+            Language proficiency
+        </span>
+
+        <h3 class="subsection-title">
+            Communication across cultures.
+        </h3>
+
+        <div class="languages-grid">
+
+            {about.languages.map((language) => (
+
+                <article class="language-card glass-card">
+
+                    <h4>{language.name}</h4>
+
+                    <p>{language.proficiency}</p>
+
+                </article>
+
+            ))}
+
+        </div>
+
+    </div>
+
+    <!-- PROFESSIONAL STRENGTHS -->
+
+    <div class="subsection">
+
+        <div data-reveal>
+
+            <span class="item-label">
+                Professional strengths
+            </span>
+
+            <h3 class="subsection-title">
+                How I approach my work.
+            </h3>
+
+        </div>
+
+        <div class="strengths-grid">
+
+            {about.strengths.map((strength, index) => (
+
+                <article
+                    class="strength-card glass-card"
+                    data-reveal
+                    data-reveal-delay={index * 60}
+                >
+
+                    <h4>{strength.title}</h4>
+
+                    <p>{strength.description}</p>
+
+                </article>
+
+            ))}
+
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+
+    .section {
+        border-top: 1px solid var(--color-border);
+        scroll-margin-top: 120px;
+    }
+
+    .about-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        align-items: start;
+        gap: 48px;
+        margin-top: 40px;
+    }
+
+    .biography h3 {
+        font-family: var(--font-heading);
+        font-size: clamp(24px, 3vw, 34px);
+        color: var(--color-text-primary);
+        margin-bottom: 24px;
+    }
+
+    .biography p {
+        font-size: 15px;
+        line-height: 1.9;
+        color: var(--color-text-secondary);
+        margin-bottom: 20px;
+    }
+
+    .glass-card {
+        border: 1px solid var(--color-border);
+        border-radius: 18px;
+
+        background: color-mix(
+            in srgb,
+            var(--color-text-primary) 3%,
+            transparent
+        );
+
+        backdrop-filter: blur(12px);
+
+        transition:
+            transform 250ms ease,
+            border-color 250ms ease,
+            background 250ms ease;
+    }
+
+    @media (hover: hover) {
+
+        .glass-card:hover {
+            transform: translateY(-3px);
+
+            border-color: color-mix(
+                in srgb,
+                var(--color-text-primary) 25%,
+                transparent
+            );
+        }
+
+    }
+
+    .profile-card {
+        padding: 28px;
+    }
+
+    .profile-item {
+        padding-block: 20px;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .profile-item:first-child {
+        padding-top: 0;
+    }
+
+    .item-label {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-text-secondary);
+        margin-bottom: 10px;
+    }
+
+    .profile-item h4,
+    .language-card h4,
+    .strength-card h4 {
+        font-family: var(--font-heading);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--color-text-primary);
+    }
+
+    .profile-item p,
+    .language-card p,
+    .strength-card p {
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+        margin-top: 8px;
+    }
+
+    .availability {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 24px;
+        font-size: 12px;
+        color: var(--color-text-primary);
+    }
+
+    .status-dot {
+        display: block;
+        width: 8px;
+        height: 8px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 10px rgba(74, 222, 128, 0.4);
+    }
+
+    .subsection {
+        margin-top: 64px;
+    }
+
+    .subsection-title {
+        font-family: var(--font-heading);
+        font-size: clamp(24px, 3vw, 32px);
+        color: var(--color-text-primary);
+        margin-bottom: 24px;
+    }
+
+    .languages-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .language-card {
+        padding: 22px;
+    }
+
+    .strengths-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .strength-card {
+        padding: 24px;
+    }
+
+    @media (max-width: 1000px) {
+
+        .about-grid {
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .languages-grid,
+        .strengths-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .languages-grid,
+        .strengths-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-card {
+            padding: 22px;
+        }
+
+        .subsection {
+            margin-top: 44px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .glass-card {
+            transition: none;
+        }
+
+        .glass-card:hover {
+            transform: none;
+        }
+
+    }
+
+    :global(html[data-animations="false"]) .glass-card {
+        transition: none;
+    }
+
+    :global(html[data-animations="false"]) .glass-card:hover {
+        transform: none;
+    }
+
+</style>
