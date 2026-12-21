@@ -1,0 +1,130 @@
+{
+    "milestones": [
+        {
+            "period": "2002 – 2022",
+            "category": "Early Life",
+            "title": "Where my journey began.",
+            "organization": "Kota Kinabalu, Sabah, Malaysia",
+            "description": "Born and raised in Malaysia, I spent the first 20 years of my life in a culturally diverse environment. My upbringing shaped my identity, multilingual communication skills, cultural awareness, and appreciation for different perspectives.",
+            "status": "completed",
+            "skills": [
+                "Multicultural upbringing",
+                "Multilingual communication",
+                "Cultural awareness"
+            ],
+            "url": ""
+        },
+        {
+            "period": "2022",
+            "category": "Personal Development",
+            "title": "A new chapter at 20.",
+            "organization": "Malaysia to Philippines",
+            "description": "At the age of 20, I moved to the Philippines to pursue higher education. Adjusting to a new academic, social, and cultural environment strengthened my independence, adaptability, and ability to connect with people from different backgrounds.",
+            "status": "completed",
+            "skills": [
+                "Independence",
+                "Adaptability",
+                "Cross-cultural communication",
+                "Personal growth"
+            ],
+            "url": ""
+        },
+        {
+            "period": "University Studies",
+            "category": "Education",
+            "title": "Building academic foundations",
+            "organization": "STI College Pasay–EDSA",
+            "description": "Pursuing a Bachelor of Science in Information Technology while developing technical knowledge and achieving academic recognition as a President's Lister.",
+            "status": "current",
+            "skills": [
+                "Information Technology",
+                "Problem-solving",
+                "Academic discipline"
+            ],
+            "url": ""
+        },
+        {
+            "period": "2024",
+            "category": "Work Experience",
+            "title": "Customer-facing professional experience",
+            "organization": "ZUS Coffee Philippines",
+            "description": "Worked in a fast-paced customer service environment, developing teamwork, communication, operational discipline, and adaptability.",
+            "status": "completed",
+            "skills": [
+                "Customer service",
+                "Teamwork",
+                "Time management"
+            ],
+            "url": ""
+        },
+        {
+            "period": "October 2026",
+            "category": "Software Development",
+            "title": "Capstone project leadership",
+            "organization": "NS & Beauty",
+            "description": "Led the development of a web-based appointment booking, management, and analytics system as project leader and lead programmer.",
+            "status": "completed",
+            "skills": [
+                "Laravel",
+                "Project leadership",
+                "Secure development"
+            ],
+            "url": "/projects/ns-beauty/"
+        },
+        {
+            "period": "November 2026 – Present",
+            "category": "Software Development",
+            "title": "LIBRIS system development",
+            "organization": "Independent Development Project",
+            "description": "Developing an offline library management system designed for school libraries, with local data management and practical reporting capabilities.",
+            "status": "current",
+            "skills": [
+                "SQLite",
+                "Laravel",
+                "System design"
+            ],
+            "url": "/projects/libris/"
+        },
+        {
+            "period": "2026 – Present",
+            "category": "Cybersecurity",
+            "title": "Developing defensive security capabilities",
+            "organization": "Independent Professional Development",
+            "description": "Building cybersecurity foundations through structured learning, practical assessments, and preparation for security operations.",
+            "status": "current",
+            "skills": [
+                "Network security",
+                "Security operations",
+                "Technical analysis"
+            ],
+            "url": "#cybersecurity"
+        },
+        {
+            "period": "2027",
+            "category": "Career Development",
+            "title": "Internship and graduation",
+            "organization": "Professional Career Preparation",
+            "description": "Targeting completion of a 480-hour internship and graduation with a Bachelor of Science in Information Technology.",
+            "status": "upcoming",
+            "skills": [
+                "Professional development",
+                "Practical experience"
+            ],
+            "url": ""
+        },
+        {
+            "period": "Future Direction",
+            "category": "Career Goal",
+            "title": "Security Operations Analyst",
+            "organization": "Cybersecurity Industry",
+            "description": "Aspiring to begin a career in security operations and develop the practical judgment required for effective threat detection, investigation, and incident response.",
+            "status": "upcoming",
+            "skills": [
+                "SOC analysis",
+                "Incident response",
+                "Threat detection"
+            ],
+            "url": ""
+        }
+    ]
+}
