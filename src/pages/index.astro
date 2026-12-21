@@ -4,8 +4,15 @@
    Homepage
    ========================================== */
 
+// Layout
+
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Navigation
+
 import Navbar from "../components/navigation/Navbar.astro";
+
+// Homepage sections
 
 import Hero from "../components/sections/Hero.astro";
 import ProjectGallery from "../components/sections/ProjectGallery.astro";
@@ -15,295 +22,55 @@ import AboutMe from "../components/sections/AboutMe.astro";
 import Credentials from "../components/sections/Credentials.astro";
 import CareerJourney from "../components/sections/CareerJourney.astro";
 import TechnicalJournal from "../components/sections/TechnicalJournal.astro";
+import Contact from "../components/sections/Contact.astro";
 
-import profile from "../data/profile.json";
+// Common components
+
+import Footer from "../components/common/Footer.astro";
 ---
 
 <BaseLayout>
 
-    <!-- ==================================
-         FLOATING NAVIGATION
-         ================================== -->
-
     <Navbar slot="header" />
 
-    <!-- ==================================
-         CINEMATIC HERO
-         ================================== -->
+    <!-- HERO -->
 
     <Hero />
 
-    <!-- ==================================
-         01 / INTERACTIVE PROJECT GALLERY
-         ================================== -->
+    <!-- 01 / PROJECT GALLERY -->
 
     <ProjectGallery />
 
-    <!-- ==================================
-         02 / CYBERSECURITY PORTFOLIO
-         ================================== -->
+    <!-- 02 / CYBERSECURITY -->
 
     <CybersecurityPortfolio />
 
-    <!-- ==================================
-         03 / TECHNICAL SKILLS
-         ================================== -->
+    <!-- 03 / TECHNICAL SKILLS -->
 
     <TechnicalSkills />
 
-    <!-- ==================================
-         04 / ABOUT ME
-         ================================== -->
+    <!-- 04 / ABOUT ME -->
 
     <AboutMe />
 
-    <!-- ==================================
-         05 / CREDENTIALS
-         ================================== -->
+    <!-- 05 / CREDENTIALS -->
 
     <Credentials />
 
-    <!-- ==================================
-         06 / CAREER JOURNEY
-         ================================== -->
+    <!-- 06 / CAREER JOURNEY -->
 
     <CareerJourney />
 
-    <!-- ==================================
-         07 / TECHNICAL JOURNAL
-         ================================== -->
+    <!-- 07 / TECHNICAL JOURNAL -->
 
     <TechnicalJournal />
 
-    <!-- ==================================
-         08 / CONTACT SECTION
-         ================================== -->
+    <!-- 08 / CONTACT -->
 
-    <section
-        id="contact"
-        class="section content-container"
-    >
+    <Contact />
 
-        <div data-reveal>
+    <!-- FOOTER -->
 
-            <span class="section-label">
-                08 / Contact
-            </span>
-
-            <h2 class="section-title">
-                Let's connect.
-            </h2>
-
-        </div>
-
-        <p
-            class="section-description"
-            data-reveal
-            data-reveal-delay="150"
-        >
-            Open to learning opportunities, professional
-            connections, and meaningful collaborations.
-        </p>
-
-        <div
-            class="contact-actions"
-            data-reveal
-            data-reveal-delay="250"
-        >
-
-            {profile.contact.github && (
-                <a
-                    href={profile.contact.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-outline"
-                >
-                    GitHub ↗
-                </a>
-            )}
-
-            {profile.contact.linkedin && (
-                <a
-                    href={profile.contact.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-outline"
-                >
-                    LinkedIn ↗
-                </a>
-            )}
-
-            {profile.contact.email && (
-                <a
-                    href={`mailto:${profile.contact.email}`}
-                    class="btn btn-primary"
-                >
-                    Send an Email ↗
-                </a>
-            )}
-
-        </div>
-
-    </section>
-
-    <!-- ==================================
-         WEBSITE FOOTER
-         ================================== -->
-
-    <footer
-        slot="footer"
-        class="site-footer"
-    >
-
-        <div class="content-container footer-content">
-
-            <div class="footer-brand">
-
-                <a
-                    href="#home"
-                    aria-label="Return to homepage"
-                >
-                    <strong>
-                        {profile.identity.initials}.
-                    </strong>
-                </a>
-
-                <p>
-                    {profile.professional.tagline}
-                </p>
-
-            </div>
-
-            <div class="footer-information">
-
-                <p>
-                    © {new Date().getFullYear()}
-                    {profile.identity.fullName}
-                </p>
-
-                <a
-                    href="#home"
-                    class="back-to-top"
-                >
-                    Back to top ↑
-                </a>
-
-            </div>
-
-        </div>
-
-    </footer>
+    <Footer slot="footer" />
 
 </BaseLayout>
-
-<style>
-
-    /* ======================================
-       CONTENT SECTIONS
-       ====================================== */
-
-    .section {
-        border-top: 1px solid var(--color-border);
-        scroll-margin-top: 120px;
-    }
-
-    .section-title {
-        max-width: 850px;
-    }
-
-    .section-description {
-        line-height: 1.9;
-    }
-
-    /* ======================================
-       CONTACT ACTIONS
-       ====================================== */
-
-    .contact-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 28px;
-    }
-
-    /* ======================================
-       WEBSITE FOOTER
-       ====================================== */
-
-    .site-footer {
-        padding-block: 40px;
-        border-top: 1px solid var(--color-border);
-    }
-
-    .footer-content {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 24px;
-    }
-
-    .footer-brand strong {
-        font-family: var(--font-heading);
-        font-size: 24px;
-        letter-spacing: -0.05em;
-        color: var(--color-text-primary);
-    }
-
-    .footer-content p {
-        font-size: var(--font-size-xs);
-        margin-top: 6px;
-        color: var(--color-text-muted);
-    }
-
-    .footer-information {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-    }
-
-    .back-to-top {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        color: var(--color-text-secondary);
-        transition: color var(--transition-normal);
-    }
-
-    .back-to-top:hover {
-        color: var(--color-text-primary);
-    }
-
-    /* ======================================
-       MOBILE RESPONSIVENESS
-       ====================================== */
-
-    @media (max-width: 600px) {
-
-        .footer-content {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .footer-information {
-            align-items: flex-start;
-        }
-
-    }
-
-    /* ======================================
-       REDUCED MOTION ACCESSIBILITY
-       ====================================== */
-
-    @media (prefers-reduced-motion: reduce) {
-
-        .back-to-top {
-            transition: none !important;
-        }
-
-    }
-
-    :global(html[data-animations="false"]) .back-to-top {
-        transition: none !important;
-    }
-
-</style>

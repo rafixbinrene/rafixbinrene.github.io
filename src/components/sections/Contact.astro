@@ -1,0 +1,405 @@
+---
+import profile from "../../data/profile.json";
+
+const preferredStartDate = new Date(
+    profile.availability.preferredStartDate
+).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC"
+});
+---
+
+<section id="contact" class="section content-container">
+
+    <div data-reveal>
+
+        <span class="section-label">
+            08 / Contact
+        </span>
+
+        <h2 class="section-title">
+            Let's connect.
+        </h2>
+
+        <p class="section-description">
+            Open to professional opportunities, meaningful
+            collaborations, and conversations about technology
+            and cybersecurity.
+        </p>
+
+    </div>
+
+    <div class="contact-grid">
+
+        <!-- PROFESSIONAL CONNECTIONS -->
+
+        <div class="contact-card" data-reveal>
+
+            <h3>Professional connections</h3>
+
+            <p class="card-description">
+                Explore my work or get in touch through
+                the following channels.
+            </p>
+
+            <div class="contact-links">
+
+                {profile.contact.email && (
+                    <a
+                        href={`mailto:${profile.contact.email}`}
+                        class="contact-link"
+                    >
+                        <div>
+                            <strong>Email</strong>
+                            <span>{profile.contact.email}</span>
+                        </div>
+
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                )}
+
+                {profile.contact.linkedin && (
+                    <a
+                        href={profile.contact.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="contact-link"
+                    >
+                        <div>
+                            <strong>LinkedIn</strong>
+                            <span>Professional profile</span>
+                        </div>
+
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                )}
+
+                {profile.contact.github && (
+                    <a
+                        href={profile.contact.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="contact-link"
+                    >
+                        <div>
+                            <strong>GitHub</strong>
+                            <span>Projects and source code</span>
+                        </div>
+
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                )}
+
+            </div>
+
+            {profile.resume.enabled && (
+                <a
+                    href={profile.resume.src}
+                    class="btn btn-primary resume-button"
+                    download
+                >
+                    {profile.resume.label} ↓
+                </a>
+            )}
+
+        </div>
+
+        <!-- PROFESSIONAL AVAILABILITY -->
+
+        <aside
+            class="contact-card"
+            data-reveal
+            data-reveal-delay="150"
+        >
+
+            <h3>Professional availability</h3>
+
+            {profile.availability.available && (
+                <div class="availability-status">
+
+                    <span
+                        class="status-dot"
+                        aria-hidden="true"
+                    ></span>
+
+                    {profile.availability.label}
+
+                </div>
+            )}
+
+            <dl class="availability-details">
+
+                {profile.availability.available && (
+
+                    <>
+                        <div>
+                            <dt>Opportunity</dt>
+                            <dd>{profile.availability.type}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Preferred start</dt>
+                            <dd>{preferredStartDate}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Required internship hours</dt>
+                            <dd>
+                                {profile.availability.requiredHours}
+                                hours
+                            </dd>
+                        </div>
+                    </>
+
+                )}
+
+                <div>
+                    <dt>Expected graduation</dt>
+                    <dd>{profile.education.expectedGraduation}</dd>
+                </div>
+
+                <div>
+                    <dt>Based in</dt>
+                    <dd>
+                        {profile.location.city},
+                        {profile.location.country}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Career direction</dt>
+                    <dd>Cybersecurity & Security Operations</dd>
+                </div>
+
+            </dl>
+
+        </aside>
+
+    </div>
+
+</section>
+
+<style>
+
+    .section {
+        border-top: 1px solid var(--color-border);
+        scroll-margin-top: 120px;
+    }
+
+    .section-description {
+        max-width: 720px;
+        line-height: 1.9;
+    }
+
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 40px;
+    }
+
+    .contact-card {
+        padding: 30px;
+        border: 1px solid var(--color-border);
+        border-radius: 20px;
+
+        background: color-mix(
+            in srgb,
+            var(--color-text-primary) 3%,
+            transparent
+        );
+
+        backdrop-filter: blur(12px);
+    }
+
+    .contact-card h3 {
+        font-family: var(--font-heading);
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--color-text-primary);
+    }
+
+    .card-description {
+        margin-top: 12px;
+        font-size: 13px;
+        line-height: 1.9;
+        color: var(--color-text-secondary);
+    }
+
+    .contact-links {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .contact-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+
+        padding: 18px;
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+
+        color: var(--color-text-primary);
+        text-decoration: none;
+
+        transition:
+            background 250ms ease,
+            border-color 250ms ease,
+            transform 250ms ease;
+    }
+
+    .contact-link strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .contact-link div span {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        color: var(--color-text-secondary);
+    }
+
+    @media (hover: hover) {
+
+        .contact-link:hover {
+            transform: translateY(-2px);
+
+            background: color-mix(
+                in srgb,
+                var(--color-text-primary) 5%,
+                transparent
+            );
+
+            border-color: color-mix(
+                in srgb,
+                var(--color-text-primary) 30%,
+                transparent
+            );
+        }
+
+    }
+
+    .contact-link:focus-visible {
+        outline: 2px solid var(--color-text-primary);
+        outline-offset: 4px;
+    }
+
+    .resume-button {
+        display: inline-flex;
+        margin-top: 24px;
+    }
+
+    .availability-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        margin-top: 20px;
+        padding: 12px 14px;
+
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        border-radius: 10px;
+
+        background: rgba(34, 197, 94, 0.06);
+
+        font-size: 12px;
+        color: var(--color-text-primary);
+    }
+
+    .status-dot {
+        display: block;
+        width: 8px;
+        height: 8px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+    }
+
+    .availability-details {
+        margin: 18px 0 0;
+    }
+
+    .availability-details div {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+
+        padding-block: 16px;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .availability-details div:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    dt {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+    }
+
+    dd {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: right;
+        color: var(--color-text-primary);
+    }
+
+    @media (max-width: 800px) {
+
+        .contact-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+    @media (max-width: 500px) {
+
+        .contact-card {
+            padding: 22px;
+        }
+
+        .availability-details div {
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        dd {
+            text-align: left;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .contact-link {
+            transition: none;
+        }
+
+        .contact-link:hover {
+            transform: none;
+        }
+
+    }
+
+    :global(html[data-animations="false"]) .contact-link {
+        transition: none;
+    }
+
+    :global(html[data-animations="false"]) .contact-link:hover {
+        transform: none;
+    }
+
+</style>

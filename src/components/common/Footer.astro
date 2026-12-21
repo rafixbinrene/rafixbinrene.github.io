@@ -1,0 +1,274 @@
+---
+import profile from "../../data/profile.json";
+
+const year = new Date().getFullYear();
+
+const navigation = [
+    { label: "Work", href: "/#work" },
+    { label: "Cybersecurity", href: "/#cybersecurity" },
+    { label: "About", href: "/#about" },
+    { label: "Journal", href: "/journal/" },
+    { label: "Contact", href: "/#contact" }
+];
+---
+
+<footer class="site-footer">
+
+    <div class="content-container">
+
+        <div class="footer-main">
+
+            <!-- BRAND IDENTITY -->
+
+            <div class="footer-brand">
+
+                <a
+                    href="/"
+                    class="brand-name"
+                    aria-label="Return to homepage"
+                >
+                    {profile.identity.initials}.
+                </a>
+
+                <h3>{profile.identity.fullName}</h3>
+
+                <p>{profile.professional.title}</p>
+
+                <span class="tagline">
+                    {profile.professional.tagline}
+                </span>
+
+            </div>
+
+            <!-- QUICK NAVIGATION -->
+
+            <nav
+                class="footer-navigation"
+                aria-label="Footer navigation"
+            >
+
+                <h4>Explore</h4>
+
+                {navigation.map(item => (
+                    <a href={item.href}>
+                        {item.label}
+                    </a>
+                ))}
+
+            </nav>
+
+            <!-- PROFESSIONAL CONNECTIONS -->
+
+            <div class="footer-socials">
+
+                <h4>Connect</h4>
+
+                {profile.contact.github && (
+                    <a
+                        href={profile.contact.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        GitHub ↗
+                    </a>
+                )}
+
+                {profile.contact.linkedin && (
+                    <a
+                        href={profile.contact.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        LinkedIn ↗
+                    </a>
+                )}
+
+                {profile.contact.email && (
+                    <a href={`mailto:${profile.contact.email}`}>
+                        Email ↗
+                    </a>
+                )}
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>
+                © {year} {profile.identity.fullName}.
+                All rights reserved.
+            </p>
+
+            <a
+                href="#home"
+                class="back-to-top"
+            >
+                Back to top ↑
+            </a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<style>
+
+    .site-footer {
+        padding-block: 60px 24px;
+        border-top: 1px solid var(--color-border);
+
+        background: color-mix(
+            in srgb,
+            var(--color-text-primary) 2%,
+            transparent
+        );
+    }
+
+    .footer-main {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 40px;
+        padding-bottom: 40px;
+    }
+
+    .brand-name {
+        display: inline-block;
+
+        font-family: var(--font-heading);
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+
+        color: var(--color-text-primary);
+    }
+
+    .footer-brand h3 {
+        font-family: var(--font-heading);
+        font-size: 18px;
+        margin-top: 14px;
+
+        color: var(--color-text-primary);
+    }
+
+    .footer-brand p {
+        margin-top: 6px;
+
+        font-size: 13px;
+        line-height: 1.8;
+
+        color: var(--color-text-secondary);
+    }
+
+    .tagline {
+        display: block;
+        margin-top: 16px;
+
+        font-family: var(--font-mono);
+        font-size: 11px;
+
+        color: var(--color-text-secondary);
+    }
+
+    .footer-navigation,
+    .footer-socials {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    h4 {
+        font-family: var(--font-heading);
+        font-size: 13px;
+        font-weight: 600;
+
+        color: var(--color-text-primary);
+
+        margin-bottom: 4px;
+    }
+
+    .footer-navigation a,
+    .footer-socials a {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+
+        transition: color 200ms ease;
+    }
+
+    .footer-navigation a:hover,
+    .footer-socials a:hover {
+        color: var(--color-text-primary);
+        text-decoration: underline;
+    }
+
+    .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+
+        padding-top: 24px;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .footer-bottom p,
+    .back-to-top {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+    }
+
+    .back-to-top:hover {
+        color: var(--color-text-primary);
+    }
+
+    a:focus-visible {
+        outline: 2px solid var(--color-text-primary);
+        outline-offset: 4px;
+    }
+
+    @media (max-width: 750px) {
+
+        .footer-main {
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .footer-brand {
+            grid-column: 1 / -1;
+        }
+
+    }
+
+    @media (max-width: 400px) {
+
+        .footer-main {
+            grid-template-columns: 1fr;
+        }
+
+        .footer-brand {
+            grid-column: auto;
+        }
+
+        .footer-bottom {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        a {
+            transition: none !important;
+        }
+
+    }
+
+    :global(html[data-animations="false"]) a {
+        transition: none !important;
+    }
+
+</style>

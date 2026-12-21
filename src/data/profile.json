@@ -43,13 +43,13 @@
         "country": "Philippines"
     },
     "contact": {
-        "email": "",
+        "email": "binrenerafix@gmail.com",
         "github": "https://github.com/rafixbinrene",
-        "linkedin": "",
+        "linkedin": "www.linkedin.com/in/rafixbinrene",
         "website": "https://rafixbinrene.github.io"
     },
     "resume": {
-        "enabled": false,
+        "enabled": true,
         "src": "/documents/resume.pdf",
         "label": "Download Resume"
     },
