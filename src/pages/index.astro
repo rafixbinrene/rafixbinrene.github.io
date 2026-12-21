@@ -19,6 +19,8 @@ import TechnicalSkills from "../components/sections/TechnicalSkills.astro";
 
 import AboutMe from "../components/sections/AboutMe.astro";
 
+import Credentials from "../components/sections/Credentials.astro";
+
 import profile from "../data/profile.json";
 ---
 
@@ -59,38 +61,12 @@ import profile from "../data/profile.json";
          ================================== -->
 
     <AboutMe />
-    
+
     <!-- ==================================
          05 / CREDENTIALS
          ================================== -->
 
-    <section
-        id="credentials"
-        class="section content-container"
-    >
-
-        <div data-reveal>
-
-            <span class="section-label">
-                05 / Credentials
-            </span>
-
-            <h2 class="section-title">
-                Learning with purpose.
-            </h2>
-
-        </div>
-
-        <p
-            class="section-description"
-            data-reveal
-            data-reveal-delay="150"
-        >
-            Academic achievements, certifications,
-            professional training, and milestones.
-        </p>
-
-    </section>
+    <Credentials />
 
     <!-- ==================================
          06 / CAREER JOURNEY
